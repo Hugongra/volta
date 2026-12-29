@@ -47,6 +47,10 @@ Her bike is sunk below the street during a walk, not hidden: its lamp is one of 
 
 `node tools/play/robot.mjs tools/play/<script>`: `walk.mjs` the three ways and seats, `stroll.mjs` long walks along real ways (stuck? smooth?), `edge.mjs` card, prompt, chooser, `edges.mjs` the edge by bike, pigeon and from a station, `trip.mjs` a journey, `spawn-shots.mjs` draws the pictures again. `node tools/play/first-screen.mjs walk`; `node tools/transit/journey.mjs` checks journeys against the timetable.
 
+## The nightclub
+
+Sala Almogàvers, Carrer dels Almogàvers 122: dance to the beat, order at the bar. [NIGHTCLUB.md](NIGHTCLUB.md).
+
 ## Camp Nou penalties
 
 On foot, open the map with M, search for `Penalties` and choose **Camp Nou · Penalties**. **Start here** takes you to Travessera de les Corts. Press E outside the stadium. Aim with the mouse or arrow keys. Hold the mouse button or Space and release to shoot. At half power the ball reaches the height you picked. A softer kick drops more. A harder one rises. On a gamepad, aim with the left stick and hold A. After five kicks press Enter or A for another round. Esc or B returns you to the street.

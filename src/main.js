@@ -13,6 +13,7 @@ import { coffeeHouse } from './poblenou/coffice.js';
 import { penthouseRoof } from './penthouse/roof.js';
 import { markEntrances } from './poblenou/doors.js';
 import { spacesHouse } from './poblenou/spaces.js';
+import { clubHouse } from './nightclub/site.js';
 import { Cells } from './cells.js';
 import { COL } from './light/town.js';
 import { WALL_H } from './light/chunks.js';
@@ -185,6 +186,7 @@ async function boot() {
   cells.use('Pujades 94', spacesHouse(streets, city));
   cells.use('Pujades 100', coffeeHouse(streets, city));
   cells.use('Passeig de Gràcia 111', penthouseRoof(streets, city));
+  cells.use('Almogàvers 122', clubHouse(streets, city));
   after = new After({ bike, people: traffic.people, toast: (a, b) => ui.toast(a, b, '', 3200) });
   gps = new Gps({ within: (x, z) => { const p = { x, z }; ground.keepIn(p); return Math.hypot(p.x - x, p.z - z) < 1; }, root, streets, sp, props, ui, sound, scene, game, A, camera });
   markEntrances(gps);

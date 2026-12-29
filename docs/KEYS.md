@@ -52,7 +52,7 @@ The game remembers your time, weather and graphics choices. Auto starts at Mediu
 
 In the metro, only the menu and settings button stays at the top right. The map, camera, menu, a docked bike, interviews and the edge of the map hide what they do not need.
 
-Who listens: `src/main.js` (CODE, TAP), `src/play/keys.js` (HOLDS, TAPS, gamepad), `src/play/ask.js` (digits, only while a question is open; it stops them there), `src/play/bigmap.js` (G always, the rest while open), `src/play/interview/ui.js` (first in line while an interview runs; `door.js` stops everything it does not use). `src/play/walk.js` (Z, C, Tab and Enter on foot, the mouse, seats). What stations, trains and buses know of keys stands in `foot.more`. E on foot is dealt out by `key()` in `src/play/foot.js`, in the order of the table. E on the bike asks `src/play/snatch.js` first, then foot.js.
+Who listens: `src/main.js` (CODE, TAP), `src/play/keys.js` (HOLDS, TAPS, gamepad), `src/play/ask.js` (digits, only while a question is open; it stops them there), `src/play/bigmap.js` (G always, the rest while open), `src/play/interview/ui.js` (first in line while an interview runs; `door.js` stops everything it does not use). `src/play/walk.js` (Z, C, Tab and Enter on foot, the mouse, seats). What stations, trains and buses know of keys stands in `foot.more`; so does the nightclub, where E on the floor dances and E on the beat goes to the next move ([NIGHTCLUB.md](NIGHTCLUB.md)). E on foot is dealt out by `key()` in `src/play/foot.js`, in the order of the table. E on the bike asks `src/play/snatch.js` first, then foot.js.
 
 Gamepad in the car: RT go, LT brake, left stick steer, A handbrake, right view, up horn, left flash, down look behind, R3 get out.
 
