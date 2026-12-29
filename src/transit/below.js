@@ -48,6 +48,7 @@ export class Below {
     if (this.norrsken?.on) return this.norrsken.place;
     if (this.poblenou?.on) return this.poblenou.place;
     if (this.penthouse?.on) return this.penthouse.place;
+    if (this.pharmacies?.on) return this.pharmacies.place;
     if (this.temple?.on) return this.temple.place;
     if (this.tunnelWalk?.place) return this.tunnelWalk.place;
     const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.id} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : 'Metro', cross: '', two: true }; }
@@ -98,6 +99,7 @@ export class Below {
     if (this.norrsken?.on) return this.norrsken.render(finish, camera, dt);
     if (this.poblenou?.on) return this.poblenou.render(finish, camera, dt);
     if (this.penthouse?.on) return this.penthouse.render(finish, camera, ex, dt);
+    if (this.pharmacies?.on) return this.pharmacies.render(finish, camera, dt);
     const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, on = deep && near && F.floor === near.S.floors && near.S.floors.now === near.zone; let mode = 'street';
     if (deep) mode = on ? eye > near.top + .16 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside ? 'street' : 'below';
     if (mode !== 'mouth') this.third = 0; this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero); if (camera.parent && camera.parent !== home) home.add(camera);

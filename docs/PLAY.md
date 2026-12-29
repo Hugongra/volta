@@ -52,6 +52,10 @@ On foot, open the map with M, search for `Penalties` and choose **Camp Nou · Pe
 
 The models show a proposed finish, not a survey of the construction site. They interpret the club’s plans for [Spotify Camp Nou](https://www.fcbarcelona.com/en/news/708165/this-is-the-futur-camp-nou) and the [Nou Palau Blaugrana complex](https://www.fcbarcelona.com/en/card/708217/this-is-the-new-palau-blaugrana). The two Barça Escola pitches sit above the smaller arena and ice rink on the former Miniestadi site. The goalkeeper is an original player, not a likeness of a specific footballer.
 
+## Pharmacies
+
+On foot, press E at any pharmacy front to go in: [docs/PHARMACIES.md](PHARMACIES.md).
+
 ## Construction sites
 
 [Open Data BCN · Obres](https://opendata-ajuntament.barcelona.cat/data/ca/dataset/obres) is the Ajuntament de Barcelona’s public works register (CC BY 4.0). `node tools/worksites.mjs` refreshes `src/worksites/active.json` from the daily feed. To repeat a snapshot, use `node tools/worksites.mjs YYYY-MM-DD path/to/obres_espai_public.json` with the original download. Run it after changes to the street or cell data. No city service is required at play time.
