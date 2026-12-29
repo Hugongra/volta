@@ -16,6 +16,7 @@ const BY_HAND = {
   palau_musica: [41.387122, 2.1753, 0, 17], palau_nacional: [41.370391, 2.152264, 155, 14], palau_sant_jordi: [41.364703, 2.153425, -156, 0],
   park_guell: [41.413379, 2.153253, -46, 15], placa_reial_font: [41.379947, 2.175278, 0, 5], placa_rosa_dels_vents: [41.368287, 2.188354, 102, 2],
   pont_bac_de_roda: [41.415334, 2.19197, 24, 1], pont_vallcarca: [41.412106, 2.14416, -90, 11],
+  prefectura_laietana: [41.386534, 2.175445, -111, 19],
   santa_maria_del_mar: [41.38338, 2.181706, 28, 34], santa_maria_del_pi: [41.38238, 2.173566, 127, 29], tibidabo_temple: [41.421418, 2.11921, -29, 22],
   torre_jaume_i: [41.37208, 2.179403, 90, 34],
 };
