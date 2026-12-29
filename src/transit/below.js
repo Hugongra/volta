@@ -101,7 +101,7 @@ export class Below {
     if (this.penthouse?.on) return this.penthouse.render(finish, camera, ex, dt);
     if (this.pharmacies?.on) return this.pharmacies.render(finish, camera, dt);
     const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, on = deep && near && F.floor === near.S.floors && near.S.floors.now === near.zone; let mode = 'street';
-    if (deep) mode = on ? eye > near.top + .16 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside ? 'street' : 'below';
+    if (deep) mode = on ? eye > near.top + .16 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside || F.floor?.outside ? 'street' : 'below';
     if (mode !== 'mouth') this.third = 0; this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero); if (camera.parent && camera.parent !== home) home.add(camera);
     for (const p of this.parts) p.frame?.(dt, camera); this.tubes(); COMMON.uTime.value = U.uTime.value; COMMON.uSky.value.copy(L.lSky.value).multiplyScalar(.75).addScaledVector(L.lSunC.value, .035); this.blobs(); if (this.quick) this.quick(mode);
     if (mode === 'street') { this.open(F.on ? near : null); finish.render(scene, camera, ex); for (const p of this.parts) p.after?.(dt, camera); return; } this.open(null); if (mode === 'below') this.above.tick();

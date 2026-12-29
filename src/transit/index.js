@@ -7,6 +7,7 @@ import { Norrsken } from '../norrsken/index.js';
 import { Poblenou } from '../poblenou/index.js';
 import { Penthouse } from '../penthouse/index.js';
 import { Pharmacies } from '../pharmacy/index.js';
+import { Villa } from '../villa/index.js';
 import { Air } from './live-air.js'; import { Inside } from '../inside/index.js';
 
 export async function start(G) {
@@ -19,6 +20,7 @@ export async function start(G) {
   below.poblenou = below.use(new Poblenou(below));
   below.penthouse = below.use(new Penthouse(below));
   below.pharmacies = below.use(new Pharmacies(below));
+  below.villa = below.use(new Villa(below)); // Vil·la Lorda: docs/VILLA.md
   await buses(G);
   below.temple = below.use(new Inside(below)); // the inside of the Sagrada Família: docs/INSIDE.md
   below.use(below.air = await new Air(G).start());

@@ -57,6 +57,10 @@ The models show a proposed finish, not a survey of the construction site. They i
 
 On foot, press E at any pharmacy front to go in: [docs/PHARMACIES.md](PHARMACIES.md).
 
+## Vil·la Lorda
+
+Search the map for `Lorda` and walk up the steps by the bronze gate. The house is invented, its empty plot is not. [How it is made](VILLA.md).
+
 ## Construction sites
 
 [Open Data BCN · Obres](https://opendata-ajuntament.barcelona.cat/data/ca/dataset/obres) is the Ajuntament de Barcelona’s public works register (CC BY 4.0). `node tools/worksites.mjs` refreshes `src/worksites/active.json` from the daily feed. To repeat a snapshot, use `node tools/worksites.mjs YYYY-MM-DD path/to/obres_espai_public.json` with the original download. Run it after changes to the street or cell data. No city service is required at play time.
