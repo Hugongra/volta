@@ -4,6 +4,7 @@ const SHORTCUTS = {
   ride: [['W', 'Pedal'], ['S', 'Brake'], ['Space', 'Hop'], ['M', 'Map']],
   foot: [['WASD', 'Walk'], ['Shift', 'Run'], ['V', 'View'], ['M', 'Map']],
   drive: [['W', 'Gas'], ['S', 'Brake'], ['Shift', 'Boost'], ['M', 'Map']],
+  boat: [['W', 'Throttle'], ['S', 'Brake, astern'], ['Shift', 'Faster'], ['V', 'View'], ['R', 'Back to the mooring']],
   pigeon: [['W', 'Climb'], ['S', 'Land'], ['Shift', 'Dive'], ['Tab', 'Return']],
 };
 const CSS = `

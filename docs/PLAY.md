@@ -29,6 +29,7 @@ Tap Space (A on a pad) early enough for the front tyre to clear the stone, or sl
 |---|---|
 | `walk.js` | Walking as its own way to be in the city, beside bike and pigeon (the switch at the bottom right, `Z`, the first screen). It wraps `foot.js`, which says how she moves: mouse, seats, ways round posts, passers-by, steps by what is underfoot, four small lessons. `go('walk' / 'bike' / 'pigeon')`, `free`: no hire runs |
 | `trip.js` | Metro, FGC and bus on the maps, and the guide along a journey. The journey itself is worked out by `src/transit/journey.js` (rounds over the real timetable, a few milliseconds at a time) |
+| `../boats/` | Hire boats: a motorboat and a jet ski in Port Vell and Port Olímpic, `docs/BOATS.md` |
 | `edge.js`, `expand.js` | The card at the edge of what is built, and the prompt for the next square: `docs/EXPAND.md` |
 | `spawn.js`, `spawn-places.js` | Where to start: twelve places with pictures from the game, a search, any point of the map |
 

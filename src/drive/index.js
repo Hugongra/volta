@@ -118,7 +118,7 @@ export class Drive {
   /** The car button or N calls a replacement after a wreck. E boards a parked car or takes one from a charging point. */
   enter(at, summon = false) {
     if (this.on || this.mode() !== 'ride' || this.summon.active || this.theft.busy) return; const from = this.walk.way;
-    if (from !== 'pigeon' && !this.walk.above) return this.ui.toast('Up in the street first', 'There is no driving down here.', '', 2400);
+    if (from !== 'pigeon' && !this.walk.above) return this.ui.toast(...this.walk.foot.car?.leave ?? ['Up in the street first', 'There is no driving down here.'], '', 2400);
     if (summon && this.chase.on && !(this.out && Math.hypot(this.mine.x - this.bike.pos.x, this.mine.z - this.bike.pos.z) < NEAR)) return this.ui.toast('Nobody brings you a car now', 'The police are looking. Steal one, or hide.', '', 2600);
     if (!this.tesla) return this.ui.toast('The car could not load', 'Check your connection and reload the game.', '', 3200);
     if (this.mine.damage?.dead || summon && this.wrecked) {

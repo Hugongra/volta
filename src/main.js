@@ -34,6 +34,7 @@ import { Quay } from './port/quay/index.js';
 import { Terraces } from './port/terraces/index.js';
 import { Beaches } from './beach/index.js';
 import { Ciutadella } from './ciutadella/index.js';
+import { Boats } from './boats/index.js';
 import { campNou } from './penalties/gate.js';
 import { harbour, harbourPlan } from './harbour/index.js';
 import { Game } from './game.js'; import { Street } from './play/react.js';
@@ -123,7 +124,7 @@ function rise() { mode = 'aloft'; ui.riding(false); ui.mapOn(true); ui.hint('');
 function descend() { game.release(); mode = 'ride'; ui.mapOn(false); fly = { t: 0, d: 2.3, from: cam0(), down: true }; ui.close(); setTimeout(() => mode === 'ride' && ui.riding(true), 1500); canvas.focus(); }
 const cam0 = () => ({ p: camera.position.clone(), q: camera.quaternion.clone(), f: camera.fov }), aloft = { x: 0, z: 0, h: 1100, zx: 0, zz: 0 };
 function aloftCam(c) { const t = .42; c.position.set(aloft.x, aloft.h, aloft.z + aloft.h * t); c.rotation.set(-Math.atan2(1, t), 0, 0, 'YXZ'); c.fov = 46; c.updateProjectionMatrix(); }
-let want = false, gps = null, pigeon = null, walk = null, drive = null, ciutadella;
+let want = false, gps = null, pigeon = null, walk = null, drive = null, ciutadella, boats;
 function act(k) {
   if (play?.snatch?.key(k)) return;
   if (foot.key(k)) return;
@@ -190,6 +191,7 @@ async function boot() {
   port = await new Port(scene, finish, props.lampGrid).load();
   const beaches = await new Beaches(scene, streets, foot).load();
   ciutadella = new Ciutadella(scene, ground, foot);
+  boats = new Boats({ scene, foot, streets, port, life, river: { v: sp.get('river.v'), i: sp.get('river.i') } });
   campNou(foot, renderer, play.keys, on => {
     frozen = on; asleep(on); root.classList.toggle('off', on);
     if (on) {
@@ -218,7 +220,7 @@ async function boot() {
     horizon.loaded.then(done => { if (done) press.add(horizon.tex.fine, horizon.tex.coarse); });
   }
   if (!FILM) workingPort = harbour({ scene, streets, traffic, sound, life, bike });
-  window.LDN = { waterMirror, port, harbour: workingPort, press, farGround, firsts, play, walk, drive, warm: allWarm, waiting, cells, sound, light: lightState, get clock() { return clock; }, set clock(v) { clock = v; }, Props, world, life, game, act, set fly(v) { fly = v; }, get dock() { return dock; }, step: advance, see, hold(v) { frozen = v; }, A, bike, sky, streets, props, traffic, street, foot, city, ui, gps, pigeon, camera, scene, renderer, finish, I, K, ground, get mode() { return mode; }, set change(v) { change = v; }, go(lat, lon, yaw) { const [a, b] = project(lat, lon); A.land(a, b, yaw); fly = null; ui.riding(true); }, /** Resolves when everything round the rider stands. */ async there() { while (hold) await new Promise(r => setTimeout(r, 20)); const p = mode === 'still' ? camera.position : bike.pos; hold = true; await cells.whole(p.x, p.z, 2); hold = false; city.relief.fill(p.x, p.z); }, shot(lat, lon, y, yaw, pitch = 0, fov = 60) { const [a, b] = project(lat, lon); mode = 'still'; camera.position.set(a, y, b); camera.rotation.set(pitch, -yaw * Math.PI / 180, 0, 'YXZ'); camera.fov = fov; camera.updateProjectionMatrix(); }, ride() { mode = 'ride'; } };
+  window.LDN = { waterMirror, port, boats, harbour: workingPort, press, farGround, firsts, play, walk, drive, warm: allWarm, waiting, cells, sound, light: lightState, get clock() { return clock; }, set clock(v) { clock = v; }, Props, world, life, game, act, set fly(v) { fly = v; }, get dock() { return dock; }, step: advance, see, hold(v) { frozen = v; }, A, bike, sky, streets, props, traffic, street, foot, city, ui, gps, pigeon, camera, scene, renderer, finish, I, K, ground, get mode() { return mode; }, set change(v) { change = v; }, go(lat, lon, yaw) { const [a, b] = project(lat, lon); A.land(a, b, yaw); fly = null; ui.riding(true); }, /** Resolves when everything round the rider stands. */ async there() { while (hold) await new Promise(r => setTimeout(r, 20)); const p = mode === 'still' ? camera.position : bike.pos; hold = true; await cells.whole(p.x, p.z, 2); hold = false; city.relief.fill(p.x, p.z); }, shot(lat, lon, y, yaw, pitch = 0, fov = 60) { const [a, b] = project(lat, lon); mode = 'still'; camera.position.set(a, y, b); camera.rotation.set(pitch, -yaw * Math.PI / 180, 0, 'YXZ'); camera.fov = fov; camera.updateProjectionMatrix(); }, ride() { mode = 'ride'; } };
   traffic.people.queue = new EntranceQueue(window.LDN);
   await guideClosed(guide);
   await self.FLOOR?.chosen?.();
@@ -348,9 +350,10 @@ function render(raw, dt) {
   if (!below?.on || below.overlook) traffic.draw(clock, FILM ? null : camera, sky.sun, waterMirror);
   streets.beaches?.update(camera, sky, clock);
   ciutadella.update(camera.position, clock);
+  boats.update(camera.position, dt);
   if (!below?.on || below.overlook) workingPort?.update(camera, dt, mode === 'ride' && !fly);
   if (mode !== 'pause') gps?.update(dt, p, pigeon?.on ? pigeon.bird.yaw : bike.yaw, { speed: pigeon?.on ? pigeon.pace : bike.v, on: mode === 'ride' && !fly });
-  if (mode === 'aloft') { ui.mapEl.style.opacity = fly ? 0 : 1; ui.mapEl.style.pointerEvents = fly ? 'none' : ''; if (!fly) ui.layout(camera); } roads.visible = mode === 'aloft' && !fly; if (mode === 'ride') { tW += dt; if (tW > .3) { tW = 0; const [fx, fz] = pigeon?.on ? pigeon.fwd() : bike.fwd(); W = below?.place || streets.where(p.x, p.z, fx, fz); } ui.tick(pigeon?.on ? { v: pigeon.pace } : bike, W); tD += dt; if (tD > .066 && !fly) { tD = 0; ui.dial(bike); } tS += dt; if (tS > .4 && !fly && !pigeon?.on) { see(tS); tS = 0; } } sound.update(dt, bike, traffic.near ?? 99, mode === 'ride' || mode === 'docked', traffic.siren, life.flap, mode); if (mode === 'photo') { tS += dt; if (tS > .15) { tS = 0; game.seen = game.subjects(camera); } ui.tags(game.seen || [], camera, ui.saved.album); } play?.frame(dt, mode === 'ride' && !fly);
+  if (mode === 'aloft') { ui.mapEl.style.opacity = fly ? 0 : 1; ui.mapEl.style.pointerEvents = fly ? 'none' : ''; if (!fly) ui.layout(camera); } roads.visible = mode === 'aloft' && !fly; if (mode === 'ride') { tW += dt; if (tW > .3) { tW = 0; const [fx, fz] = pigeon?.on ? pigeon.fwd() : bike.fwd(); W = below?.place || streets.where(p.x, p.z, fx, fz); } ui.tick(pigeon?.on ? { v: pigeon.pace } : boats.aboard ?? bike, W); tD += dt; if (tD > .066 && !fly) { tD = 0; ui.dial(bike); } tS += dt; if (tS > .4 && !fly && !pigeon?.on) { see(tS); tS = 0; } } sound.update(dt, bike, traffic.near ?? 99, mode === 'ride' || mode === 'docked', traffic.siren, life.flap, mode); if (mode === 'photo') { tS += dt; if (tS > .15) { tS = 0; game.seen = game.subjects(camera); } ui.tags(game.seen || [], camera, ui.saved.album); } play?.frame(dt, mode === 'ride' && !fly);
   street.draw(); if (dry || gps?.big?.on) return; finish.camera = mode === 'photo'; { const a = mode === 'still' ? camera.position : p; if (!below?.temple?.hushed) cells.follow(a.x, a.z), cells.tick(fly?.intro ? 11 : fly || mode === 'pause' || mode === 'docked' || mode === 'still' ? 6 : 2); } if (bike.hero?.riding !== false && !bike.hero?.film) bike.hero?.inside(bike); /* after the last move of the camera */ if (below?.on) waterMirror.rest(); else waterMirror.step(raw); renderer.info.reset(); below ? below.render(finish, scene, camera, sky.exposure * (horizon?.lift || 1), dt) : finish.render(scene, camera, sky.exposure * (horizon?.lift || 1)); if (press?.busy && !world.busy && !cells.busy && (!waiting.size || mode === 'ride' && !fly && frames % 4 === 0)) press.step(); if (want) { want = false; ui.snapped(game.snap(camera, canvas)); }
   if (mode === 'ride' && !document.hidden) frames++;
 }
