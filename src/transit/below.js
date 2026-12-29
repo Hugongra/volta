@@ -54,6 +54,7 @@ export class Below {
     if (this.nightclub?.on) return this.nightclub.place;
     if (this.shops?.on) return this.shops.place;
     if (this.temple?.on) return this.temple.place;
+    if (this.cablecar?.aboard) return this.cablecar.place;
     if (this.tunnelWalk?.place) return this.tunnelWalk.place;
     const F = this.foot, r = F.car?.train?.run; if (r) { const n = r.next?.[0]?.stop; return { street: `${r.line.id} ${r.headsign || ''}`.trim(), hood: n?.name ? 'Next: ' + n.name : 'Metro', cross: '', two: true }; }
     const S = F.floor && [...this.here].find(q => q.floors === F.floor);

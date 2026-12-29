@@ -10,6 +10,7 @@ import { Pharmacies } from '../pharmacy/index.js';
 import { Villa } from '../villa/index.js';
 import { Nightclub } from '../nightclub/index.js';
 import { Shops } from '../shops/index.js';
+import { CableCar } from '../cablecar/index.js';
 import { Air } from './live-air.js'; import { Inside } from '../inside/index.js';
 
 export async function start(G) {
@@ -25,6 +26,7 @@ export async function start(G) {
   below.villa = below.use(new Villa(below)); // Vil·la Lorda: docs/VILLA.md
   below.nightclub = below.use(new Nightclub(below)); // docs/NIGHTCLUB.md
   below.shops = below.use(new Shops(below));
+  below.cablecar = below.use(new CableCar(below));
   await buses(G);
   below.temple = below.use(new Inside(below)); // the inside of the Sagrada Família: docs/INSIDE.md
   below.use(below.air = await new Air(G).start());
