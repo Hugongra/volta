@@ -17,6 +17,7 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 | `missions.js`, `missions.css` | After a lesson ends, the top left shows the easiest unfinished mission. Open the heading to track another mission. Click the tracked mission for a hint. Each mode remembers its selection and credits any mission you complete, even during a lesson. |
 | `../moment.js` | Time of day, weather and graphics at the top right. It shows `saved.clock`, `saved.rain` and `saved.quality`, including changes from the Ride menu |
 | `cards.js` | Keeps everything on the screen apart: a new card that may meet others belongs in its list |
+| `purse.js` | Pocket money, €25 a day, for the beach vendors and the shops: `docs/SUPERMARKETS.md` |
 | `day.js` | The light: it follows the city's one clock (`src/transit/clock.js`) and the true sun of the day. How one light goes over into the next: `docs/LIGHT.md`. `DAY.speed`: only for the hire and its meter 1 second is 30 |
 | `bus.js` | Events between this and the street (react, honk, thieves). Not ours: see the list at its top |
 | `mask.js`, `snatch.js`, `snatchrun.js`, `phones.js` | Thief mode and its button, phone snatching from the bike, the run Pispa!, and the phones, ranks and headlines: see Phone snatching below |
