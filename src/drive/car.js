@@ -38,7 +38,7 @@ function contact(m, { data, nx, nz, x, z }) {
   };
 }
 
-function assemble(body, mid, cabin, materials, dents) {
+export function assemble(body, mid, cabin, materials, dents) {
   const m = new THREE.Group(), J = joints(m, { ...cabin.parts, ...body.parts }), near = [], far = [], rims = [], mirrors = {};
   { const was = plates(kit), own = materials.plate = was.clone(); own.name = 'own plate'; own.userData = { noShadow: true }; own.onBeforeCompile = (s, r) => { writeDents(s, { own: true, share: .35 }); Object.assign(s.uniforms, dents.u); was.onBeforeCompile(s, r); }; own.customProgramCacheKey = () => 'own plate'; }
   const shade = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); shade.shadowSide = THREE.DoubleSide;

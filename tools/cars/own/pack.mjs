@@ -99,7 +99,7 @@ function swept(list, part) {
 
 function shade(list, want = 7000, inward = .018) {
   let P = [], N = [], I = []; const v = new THREE.Vector3(); for (const q of list) { if (clearOf(q.name) > .2) continue; const b = P.length / 3, R = new THREE.Matrix3().getNormalMatrix(q.M); for (let i = 0; i < q.P.length; i += 3) { P.push(...v.fromArray(q.P, i).applyMatrix4(q.M)); N.push(...v.fromArray(q.N, i).applyMatrix3(R)); } for (const i of q.I) I.push(b + i); }
-  P = new Float32Array(P); N = new Float32Array(N); for (let i = 0; i < P.length; i++) P[i] -= N[i] * inward; const [J] = MeshoptSimplifier.simplifySloppy(new Uint32Array(I), P, 3, null, want * 3, .05); return { part: 'body', name: 'shade', P, N, U: null, I: J };
+  P = new Float32Array(P); N = new Float32Array(N); for (let i = 0; i < P.length; i++) P[i] -= N[i] * inward; const [J] = MeshoptSimplifier.simplifySloppy(new Uint32Array(I), P, 3, null, Math.min(want * 3, I.length), .05); return { part: 'body', name: 'shade', P, N, U: null, I: J };
 }
 
 const align = n => n + 3 & ~3;

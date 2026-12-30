@@ -10,6 +10,7 @@ export const SIGHTS = [
   ['Llanxes del Port Vell', 41.38062, 2.18486, 32, 'Walk down the gangway to the pontoon. Press E to take the motorboat or the jet ski.'], ['Llanxes del Port Olímpic', 41.38752, 2.19914, 32, 'Walk to the edge of the quay. Press E to take the motorboat or the jet ski.'],
   ['Vil·la Lorda', 41.39826, 2.10594, 45, 'An invented house on a real, empty plot. Go up the steps by the bronze gate: pool, hall and bedrooms are open.'],
   ['Tibidabo · Rides', 41.42171, 2.11973, 70, 'Walk up to the Giradabo, L’Avió or the Talaia and press E at the gate. The city lies five hundred metres below.'],
+  ['Saló Motors', 41.350371, 2.146282, 40, 'A car showroom on Passeig de la Zona Franca. Walk in, press E at a car, pick its paint and drive it out of the door.'],
   ['Llac de la Ciutadella', 41.38844, 2.18643, 42, 'Walk to the wooden jetty on the west bank. Press E to take a rowing boat.'],
   ['Zoo Barcelona', 41.38632, 2.18717, 40, 'Walk through the park gate. Press E at an enclosure for a closer look.'],
   ['Sagrada Família', 41.40345, 2.17433, 110, 'Begun in 1882. Gaudí gave it 43 years, and is buried in the crypt.'], ['Arc de Triomf', 41.39105, 2.18065, 60, 'The gate of the Universal Exhibition of 1888. It honours visitors, not a battle.'], ['Cascade of the Ciutadella', 41.39008, 2.18653, 105, 'Josep Fontserè designed it. One of his helpers was a student called Antoni Gaudí.'], ['Castell dels Tres Dragons', 41.38811, 2.18332, 60, 'Domènech i Montaner built it as the café-restaurant of the exhibition of 1888.'],

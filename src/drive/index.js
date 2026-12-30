@@ -94,6 +94,8 @@ export class Drive {
     this.limit = this.mine.top;
     this.tesla?.choose(model, colour);
   }
+  /** The views of a car without a cabin; undefined: all of them. */
+  get views() { return this.car || MODELS[this.tesla?.id]?.open ? HOT_VIEWS : undefined; }
   get canUseDoors() {
     if (!this.tesla?.own?.doors.available || this.mine.damage?.dead || this.car || this.selfDrive.active || this.races.on || this.taxi.on || this.held || this.mode() !== 'ride' || this.busy()) return false;
     if (this.on) return this.mine.speed < .08 && !this.mine.gas && !this.leaving;
@@ -140,7 +142,7 @@ export class Drive {
   /** What getting into any car has in common. */
   seat() {
     this.wrecked = false; this.evacuation = 0; this.on = true; this.sink(); this.looks.takeLamp(this.bike.lampL);
-    { const k = this.saved().carView; this.view.choose(this.car && !HOT_VIEWS.includes(k) ? 'behind' : k); } this.hud.inside(this.view.inside);
+    { const k = this.saved().carView; this.view.choose(this.views && !HOT_VIEWS.includes(k) ? 'behind' : k); } this.hud.inside(this.view.inside);
     this.hud.show(true); this.walk.unlock(); this.walk.mark(); this.motor.start();
     if (!this.car && this.body.gearbox) this.motor.ignite();
     emit('driving', { on: true });
@@ -184,7 +186,7 @@ export class Drive {
     if (k === 'time') return false; const c = this.body; if (k === 'drop') { if (!this.races.on) return false; this.races.giveUp(); return true; }
     if (k === 'use' && this.races.on) { this.ui.toast('You are in a race', 'X gives it up.', '', 1800); return true; }
     if (k === 'use') { if (c.speed > 11) this.ui.toast('Slow down first', 'Then press E to get out.', '', 1800); else this.leaving = true; }
-    if (k === 'view') { this.saved().carView = this.view.next(this.car ? HOT_VIEWS : undefined); this.hud.inside(this.view.inside); this.save(); }
+    if (k === 'view') { this.saved().carView = this.view.next(this.views); this.hud.inside(this.view.inside); this.save(); }
     if (k === 'bell') { this.motor.horn(); this.traffic.people.bell(c.x, c.z); }
     if (k === 'finger') this.flash();
     if (k === 'recover' && !this.held) { const g = this.races.on ? this.races.back() : this.spot(c.x, c.z, c.yaw); if (g) { this.glide(.5); this.stand(g.x, g.z, g.yaw); } }

@@ -1,4 +1,5 @@
 import { TESLAS } from './teslas.js';
+import { SALO } from './salo-cars.js';
 
 const sports = {
   ferrari_f40: {
@@ -97,6 +98,6 @@ export const MODELS = {};
 for (const model of Object.values(TESLAS)) {
   MODELS[model.id] = { ...model, name: `Tesla ${model.name}` };
 }
-for (const [id, model] of Object.entries(sports)) {
+for (const [id, model] of Object.entries({ ...sports, ...SALO })) {
   MODELS[id] = { id, ...model, spec: { reverse: 9, ...model.spec } };
 }
