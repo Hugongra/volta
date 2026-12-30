@@ -99,7 +99,7 @@ export class Chute {
     this.cloth = new THREE.Mesh(this.g = canopy(), nylon()); this.cloth.castShadow = true; this.ropes = new Ropes(); this.pack = new THREE.Group(); this.pack.add(...harness(m)); this.flap = this.pack.children[1];
     this.handles = SIDES.map(() => { const q = new THREE.Mesh(merge([cyl(.016, .016, .13, 0xf2b61f, 8)]), m); q.castShadow = true; return q; });
     this.pilot = new THREE.Mesh(merge([new THREE.SphereGeometry(.34, 12, 6, 0, TAU, 0, 1.5)].map(g => { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(.86); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g.index ? g.toNonIndexed() : g; })), m); m.side = THREE.DoubleSide;
-    this.root.add(this.cloth, this.ropes.mesh, this.pack, this.pilot, ...this.handles); this.out = new Float32Array(this.g.attributes.position.array.length); this.mouth = V(); this.dir = V(0, 1, 0); this.wear(false);
+    this.root.add(this.cloth, this.ropes.mesh, this.pack, this.pilot, ...this.handles); this.out = this.g.attributes.position.array; this.mouth = V(); this.dir = V(0, 1, 0); this.wear(false);
   }
   /** Everything in the picture once, so that the graphics card can prepare it. */
   wear(all) { for (const q of [this.cloth, this.ropes.mesh, this.pilot, this.pack, ...this.handles]) q.visible = all; }
@@ -108,7 +108,17 @@ export class Chute {
     const was = this.state; if (o.state !== was) { if (o.state === 'down' && was !== 'open') { this.state = 'none'; this.root.visible = false; return; } this.state = o.state || 'none'; if (o.state === 'open') this.lean = this.roll = this.swing = this.vl = this.vr = this.vs = 0; if (o.state === 'down') { this.t = 0; this.from = { mouth: this.mouth.clone(), p: this.out.slice() }; } }
     this.root.visible = this.state !== 'none'; if (!this.root.visible) return; this.cloth.material.userData.thin.value = o.bright;
     if (this.state === 'down') this.fallen(dt, o); else { this.wearing(o.body); if (this.state === 'open') this.fly(dt, o); else { this.wear(false); this.pack.visible = this.flap.visible = true; } }
-    if (this.cloth.visible) { const g = this.g; g.attributes.position.array.set(this.out); g.attributes.position.needsUpdate = true; g.computeVertexNormals(); this.sew(); this.ropes.g.attributes.position.needsUpdate = true; }
+    if (this.cloth.visible) { this.g.attributes.position.needsUpdate = true; this.normals(); this.sew(); this.ropes.g.attributes.position.needsUpdate = true; }
+  }
+  normals() {
+    const p = this.out, n = this.g.attributes.normal.array, ix = this.g.index.array;
+    n.fill(0);
+    for (let i = 0; i < ix.length; i += 3) {
+      B.fromArray(p, ix[i + 1] * 3);
+      C.fromArray(p, ix[i + 2] * 3).sub(B).cross(A.fromArray(p, ix[i] * 3).sub(B));
+      for (let j = i; j < i + 3; j++) { const v = ix[j] * 3; n[v] += C.x; n[v + 1] += C.y; n[v + 2] += C.z; }
+    }
+    for (let i = 0; i < n.length; i += 3) A.fromArray(n, i).normalize().toArray(n, i);
   }
   wearing(body) { const i = INDEX.chest; this.pack.position.copy(body.p[i]); this.pack.quaternion.copy(body.q[i]); this.pack.scale.setScalar(1); this.flap.visible = this.state !== 'open'; }
   /** Two gores meet in a tape: their normals are made one, or each seam would show as an edge. */
