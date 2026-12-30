@@ -10,6 +10,7 @@ import * as P from './place.js';
 import { Wild, TILE } from './wild.js';
 import { Woods, loadWoods, groundAt, treesNear, KIND } from './woods.js';
 import { CELL, cellOf, unpackTrees, unpackPlants } from '../pack.js';
+import { inPlot } from '../tarongers/plan.js';
 
 const macia = CAT.placa_francesc_macia;
 const [gardenX, gardenZ] = project(...macia.meta.at);
@@ -37,6 +38,7 @@ export class Greenery {
       else if (dx > 0) T[i] = [P.KINDS.indexOf('nettle_tree/0'), 1.22, .97, 0, .51];
       else if (dz > 12) T[i] = [P.KINDS.indexOf('tipuana/0'), 1.12, 1.09, 0, .36];
     });
+    trees.forEach(({ x, z }, i) => { if (inPlot(x, z)) T[i] = [-1]; }); // the plot of Casa dels Tarongers has trees of its own
     yield; trees.forEach((o, i) => { const [k, sx, sy, pit, tint] = T[i] || [1, 1, 1, 0, .5], K = kinds[k]; if (!K || pit !== 1 && pit !== 2 && groundAt(o.x, o.z)) return; /* the woods have their own trees, measured from the air */ Object.assign(o, { kind: K, sx, sy, scale: sy, tint, phase: hash(o.id, 12), yaw: this.lean(o, k, pit), y: KERB, tall: P.SIZE[P.KINDS[k]][0] * sy, pit }); all.push(o); this.s.post(o.x, o.z, Math.max(.1, (K.geo.userData.girth || .1) * sx * 1.15)); });
     const wide = o => (o.kind.geo.userData.girth || .1) * o.sx; yield;
     trees.forEach(o => { if (!o.pit) return; const w = wide(o), k = o.pit === 3 ? Math.max(.7, w / .3) : Math.min(1.5, Math.max(.8, w / .36)), q = o.pit === 3 ? 0 : (this.s.nearest(o.x, o.z, 20, 7)?.dx ?? 1); all.push({ x: o.x, y: o.pit === 3 ? KERB + .012 : KERB, z: o.z, yaw: o.pit === 3 ? o.yaw : Math.acos(Math.max(-1, Math.min(1, q))) * Math.sign(this.s.nearest(o.x, o.z, 20, 7)?.dz || 1), sx: k, sy: 1, tint: o.tint, phase: 0, kind: pot[o.pit - 1] }); });

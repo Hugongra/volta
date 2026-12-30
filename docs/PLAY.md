@@ -72,6 +72,10 @@ On foot, press E at any pharmacy front to go in: [docs/PHARMACIES.md](PHARMACIES
 
 Search the map for `Lorda` and walk up the steps by the bronze gate. The house is invented, its empty plot is not. [How it is made](VILLA.md).
 
+## Casa dels Tarongers
+
+Search the map for `Tarongers`: a Mediterranean villa with orange trees and a pool on the Avinguda de Pearson, open to visitors. The house is invented, its empty plot is not. [How it is made](TARONGERS.md).
+
 ## Parachute jumps
 
 On foot, open the map, search for `Parachute` and choose a tower. Press E at the lift, walk to the end of the board and press Space. Space again opens the parachute; W A S D steer it to the rings. More in docs/PARACHUTE.md.
