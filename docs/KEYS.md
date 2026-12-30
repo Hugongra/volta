@@ -34,6 +34,8 @@ In the car (`src/drive/index.js`, docs/DRIVE.md): W go, S brake and at a stop ba
 
 In a hire boat (`src/boats/`, docs/BOATS.md): W throttle, S brake and at a stop astern, A D steer, Shift faster, V helm or chase view, E step ashore at a quay, R back to the mooring at once.
 
+On the lifts and platforms of the four towers, and in the air (`src/jump/jump.js`, docs/PARACHUTE.md): E up, down again and off a roof, Space jump and open the parachute, A D steer, W faster, S brake.
+
 On foot beside a car that is not one's own, E steals it (`src/drive/steal.js`). With a gamepad X boosts and Y is slow motion.
 
 ## Buttons on the screen

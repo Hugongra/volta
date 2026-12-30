@@ -12,6 +12,7 @@ import { Nightclub } from '../nightclub/index.js';
 import { Shops } from '../shops/index.js';
 import { CableCar } from '../cablecar/index.js';
 import { Bank } from '../bank/index.js';
+import { Jumps } from '../jump/index.js';
 import { Air } from './live-air.js'; import { Inside } from '../inside/index.js';
 
 export async function start(G) {
@@ -29,6 +30,7 @@ export async function start(G) {
   below.shops = below.use(new Shops(below));
   below.cablecar = below.use(new CableCar(below));
   below.bank = below.use(new Bank(below));
+  below.jumps = below.use(new Jumps(below)); // off four towers by parachute: docs/PARACHUTE.md
   await buses(G);
   below.temple = below.use(new Inside(below)); // the inside of the Sagrada Família: docs/INSIDE.md
   below.use(below.air = await new Air(G).start());
