@@ -37,6 +37,7 @@ import { Beaches } from './beach/index.js';
 import { Ciutadella } from './ciutadella/index.js';
 import { Boats } from './boats/index.js';
 import { campNou } from './penalties/gate.js';
+import { tibidabo } from './tibidabo/gate.js';
 import { harbour, harbourPlan } from './harbour/index.js';
 import { Game } from './game.js'; import { Street } from './play/react.js';
 import { EntranceQueue } from './inside/queue.js';
@@ -194,6 +195,7 @@ async function boot() {
   const beaches = await new Beaches(scene, streets, foot).load();
   ciutadella = new Ciutadella(scene, ground, foot);
   boats = new Boats({ scene, foot, streets, port, life, river: { v: sp.get('river.v'), i: sp.get('river.i') } });
+  tibidabo(foot, world);
   campNou(foot, renderer, play.keys, on => {
     frozen = on; asleep(on); root.classList.toggle('off', on);
     if (on) {
@@ -347,7 +349,7 @@ function render(raw, dt) {
   props.shared?.step(dt); if (props.racks?.due?.size) props.racks.settle(p.x, p.z, (x, z) => { const e = camera.matrixWorld.elements; return (x - e[12]) * -e[8] + (z - e[14]) * -e[10] > 0; });
   const high0 = camera.position.y; if (mode === 'aloft') aloftCam(camera); else if (mode === 'docked') game.dockTick(dt, camera); else if (mode === 'ride' || mode === 'photo') { bike.camera(camera, dt, I); (bike.eye ??= new THREE.Vector3()).copy(camera.position); } if (mode !== 'ride' && mode !== 'photo') bike.eye = null; if (mode === 'photo') { camera.fov = clamp(60 / game.lens, 10, 74); camera.updateProjectionMatrix(); }
   if (fly) { fly.t += dt / fly.d; const k = ease(clamp(fly.t, 0, 1)), to = cam0(); if (fly.down) window.LDN?.together?.starts.aim(fly, to); if (fly.t >= 1) fly = null; else { const P = new THREE.Vector3().lerpVectors(fly.from.p, to.p, k); if (fly.intro) { P.y = lerp(fly.from.p.y, to.p.y, 1 - (1 - k) ** 1.6); const a = (1 - k) * 1.1; P.x += Math.sin(a) * 260 * (1 - k); P.z += (1 - k) * -120 * Math.sin(k * 3.1); fly.from.q ??= new THREE.Quaternion().setFromEuler(new THREE.Euler(-.42, Math.PI / 2 + .45, 0, 'YXZ')); } camera.position.copy(P); camera.quaternion.slerpQuaternions(fly.from.q, to.q, fly.intro ? clamp(k * 1.15, 0, 1) : k); camera.fov = lerp(fly.from.f, to.f, k); camera.updateProjectionMatrix(); } }
-  pigeon?.draw(dt); const high = camera.position.y; const own = pigeon?.nearest || foot?.car?.nearest, nr = own || (high > 30 ? clamp(high * .03, 1, 30) : .08); if (Math.abs(camera.near - nr) > nr * .1) { camera.near = nr; camera.updateProjectionMatrix(); } const f = camera.getWorldDirection(new THREE.Vector3()), l = Math.hypot(f.x, f.z) || 1; sky.follow(high > 14 && mode === 'aloft' ? { x: aloft.x, z: aloft.z } : camera.position, f.x / l, f.z / l, high); farGround?.update(camera); horizon?.update(camera); nearGround(camera.position.x, high, camera.position.z, !finish.level); const far = q.far * (1 + Math.max(0, high - 6) / 4); for (const m of city.meshes) { if (m.parent === cells.stage) continue; const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - camera.position.x, s.center.z - camera.position.z) - s.radius; m.visible = d < far || m.geometry.boundingBox.max.y > 70; }
+  pigeon?.draw(dt); const high = camera.position.y; const own = pigeon?.nearest || foot?.car?.nearest, nr = own || (high > 30 ? camera.userData.near || clamp(high * .03, 1, 30) : .08); if (Math.abs(camera.near - nr) > nr * .1) { camera.near = nr; camera.updateProjectionMatrix(); } const f = camera.getWorldDirection(new THREE.Vector3()), l = Math.hypot(f.x, f.z) || 1; sky.follow(high > 14 && mode === 'aloft' ? { x: aloft.x, z: aloft.z } : camera.position, f.x / l, f.z / l, high); farGround?.update(camera); horizon?.update(camera); nearGround(camera.position.x, high, camera.position.z, !finish.level); const far = q.far * (1 + Math.max(0, high - 6) / 4); for (const m of city.meshes) { if (m.parent === cells.stage) continue; const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - camera.position.x, s.center.z - camera.position.z) - s.radius; m.visible = d < far || m.geometry.boundingBox.max.y > 70; }
   { const rise = riseOf(high), cx = mode === 'aloft' ? aloft.x : camera.position.x, cz = mode === 'aloft' ? aloft.z : camera.position.z; props.update(cx, cz, clock, rise); city.relief.samples = finish.remembers ? 1 : q.ms; city.relief.dots = innerHeight * Math.min(devicePixelRatio, q.dpr) / (2 * Math.tan(camera.fov * Math.PI / 360)); city.update(cx, cz, rise); world.update(cx, cz, clock, rise); for (const m of world.marks) horizon.marks.leave(m.id, !!m.near?.visible || m.on && (m.ids.length > 0 || !!m.far)); horizon.marks.leave('fabra', cells.live.get('-8_-7')?.state === 'ready'); } if (sky.rain.visible) { sky.rain.follow(camera.position, dt); sky.rain.visible = high < 60 && sky.wet > .1; } else if (sky.wet > .1 && high < 60) sky.rain.visible = true;
   if (!below?.on || below.overlook) traffic.draw(clock, FILM ? null : camera, sky.sun, waterMirror);
   streets.beaches?.update(camera, sky, clock);
