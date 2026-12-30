@@ -178,14 +178,18 @@ export class Beaches {
   }
   /** The sea opens to a walker who comes down to the water: src/beach/swim, loaded only then. */
   async bathe() {
-    const foot = this.vendors.foot;
-    if (this.bathing || !foot.on || foot.away || this.distance(foot.pos.x, foot.pos.z) >= FALL) return;
     this.bathing = true;
-    const { Swim } = await import('./swim/index.js');
-    this.swim = new Swim(this, window.LDN);
+    try {
+      const { Swim } = await import('./swim/index.js');
+      this.swim = new Swim(this, window.LDN);
+    } catch (error) {
+      console.error('Swimming', error);
+      setTimeout(() => { this.bathing = false; }, 9000);
+    }
   }
   update(camera, sky, t) {
-    this.bathe();
+    const foot = this.vendors.foot;
+    if (!this.bathing && this.live.size && foot.on && !foot.away && this.distance(foot.pos.x, foot.pos.z) < FALL) this.bathe();
     this.swim?.update(camera, t);
     if (!this.people || (!this.live.size && !this.visible)) return;
     const { x, z, y } = camera.position,
