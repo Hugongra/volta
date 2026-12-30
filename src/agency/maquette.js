@@ -42,7 +42,7 @@ export async function maquette(make, sheet, rest) {
     /** The home one talks about rises a little and gets the light; without one all three have the same. */
     choose(id) { chosen = id; },
     update(dt) { const k = 1 - Math.exp(-dt * 7.5); for (const h of homes) { h.glow += ((chosen ? h.id === chosen ? 1.25 : 0.5 : 1) - h.glow) * k; h.up += ((h.id === chosen ? LIFT : 0) - h.up) * k; h.mesh.position.y = h.up; h.material.color.setScalar(3 * h.glow); } },
-    dispose() { for (const h of homes) h.material.dispose(); root.traverse(o => { o.geometry?.dispose(); if (o.material && o.material !== sheet) o.material.dispose(); }); },
+    dispose() { root.traverse(o => { if (o.material && o.material !== sheet) o.material.dispose(); }); },
   };
 }
 
@@ -67,7 +67,7 @@ const box = (p, slot, g, y0, y1, w0, w1, hex) => p.add(slot, new THREE.BoxGeomet
 function street(p, g, y) { box(p, 'matte', g, y - 0.3, y, -2.6, 0, '#dcd4c4'); box(p, 'matte', g, y - 0.3, y - 0.12, -g.z1, -2.6, '#8d8982'); for (let x = g.x0 + 2; x < g.x1 - 2; x += 4) p.add('matte', new THREE.BoxGeometry(2, 0.02, 0.25).translate(x + 1, y - 0.1, (g.z1 + 2.6) / 2), '#f6f1e4'); }
 /** A house of the city, in its own frame. */
 async function house(p, name, rest) {
-  const c = await compile(await name(), 0, rest);
+  const { build } = await name(), c = await compile({ build: k => build(k, 0, { miniature: true }) }, 0, rest);
   for (const { slot, geo, joint } of c.list) {
     const to = slot in AS ? AS[slot] : 'matte'; if (!to || joint !== 'house') continue; const g = geo.index ? geo.toNonIndexed() : geo, C = g.attributes.color, glass = slot === 'clear' || slot === 'glass' || slot === 'window' || slot === 'pane';
     if (!C) continue; if (glass && C.getX(0) + C.getY(0) + C.getZ(0) < 0.001) continue; // a painted shadow

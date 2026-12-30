@@ -14,6 +14,7 @@ export class Agency extends OpenHouse {
   /** Mercè greets instead of a card, once one is through the door. */
   enter() { this.foot.land(this.floors); }
   frame(dt, camera) {
+    if (this.visit?.shot && this.foot.shot === this.visit.shot) camera.userData.hold = this.foot.lift;
     super.frame(dt, camera);
     if (this.rooms && !this.visit) { this.visit = new PLAN.Visit(this); this.block(); } else if (!this.rooms && this.visit) { this.visit.dispose(); this.visit = null; this.open(); }
     if (!this.visit) return; const { pos } = this.foot, away = Math.hypot(camera.position.x - this.x, camera.position.z - this.z); this.visit.staff(away < 45); this.visit.enter(dt, this.on && toOffice(pos.x, pos.z)[1] > 3.6);

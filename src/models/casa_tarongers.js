@@ -17,8 +17,8 @@ export const meta = {
 const WALL = 0xecd9b4, TRIM = 0xf1e8d6, STONE = 0xcdbfa8, PAVING = [0xd6c9b2, 0xcfc1a8, 0xdacfba, 0xc9baa0], CLAY = 0xa85637, GREEN = 0x205049, SHUTTER = 0x2e6454, WOOD = 0x6f4a30, IRON = 0x292925, BRASS = 0xc6994e, LAMP = 0xffd9a0, TILES = [0xb06a44, 0xbb774f, 0xa35d3a, 0xc68a63], LAWN = 0x66773f;
 const LEAF = [0x3c5a2a, 0x4a6b32, 0x33502a, 0x587a3c], VINE = [0xc23f84, 0xb02a68, 0xd45a98, 0x3f5a2a, 0x4a6b32], WINDOWS = [17.6, 22.5, 27.4];
 
-export function build(k, detail) {
-  const far = detail > 0, { THREE, box, cyl, rod, hash } = k, P = {}, extra = [];
+export function build(k, detail, { miniature = false } = {}) {
+  const far = detail > 0 || miniature, { THREE, box, cyl, rod, hash } = k, P = {}, extra = [];
   const add = (slot, ...g) => { (P[slot] ??= []).push(...g.flat()); };
   const block = (slot, u0, u1, y0, y1, w0, w1, hex) => add(slot, box(u1 - u0, y1 - y0, w1 - w0, hex, (u0 + u1) / 2, (y0 + y1) / 2, -(w0 + w1) / 2));
   /** The same by its middle and size. */
@@ -72,7 +72,7 @@ export function build(k, detail) {
     const e = [[u - a, w - b], [u + a, w - b], [u + a, w + b], [u - a, w + b]], ridge = a - b, top = [-1, 1, 1, -1].map(s => [u + s * ridge, w]);
     for (let i = 0; i < 4; i++) {
       const p = e[i], q = e[(i + 1) % 4], l = top[i], r = top[(i + 1) % 4], g = new THREE.BufferGeometry(), V = [[...p, 0], [...q, 0], [...r, 1], [...p, 0], [...r, 1], [...l, 1]].flatMap(([x, z, h]) => [x, y + h * rise, -z]); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(12), 2)); g.computeVertexNormals(); add('plain', k.paint(g, far ? TILES[1] : 0x7f4a30));
-      const L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(L / 0.27), d = [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; if (!far) for (let j = 0; j < n; j++) { const s = (j + 0.5) * L / n, t = Math.min(1, s / b, (L - s) / b), at = [p[0] + d[0] * s, p[1] + d[1] * s]; stick('plain', [at[0] + d[1] * 0.09, y + 0.0, at[1] - d[0] * 0.09], [at[0] - d[1] * b * t, y + rise * t + 0.01, at[1] + d[0] * b * t], 0.095, TILES[Math.floor(hash(i * 100 + j, Math.round(u)) * 4)], 0.085, 6); }
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.round(L / 0.27), d = [(q[0] - p[0]) / L, (q[1] - p[1]) / L]; if (!far || miniature) for (let j = 0; j < n; j++) { const s = (j + 0.5) * L / n, t = Math.min(1, s / b, (L - s) / b), at = [p[0] + d[0] * s, p[1] + d[1] * s]; stick('plain', [at[0] + d[1] * 0.09, y + 0.0, at[1] - d[0] * 0.09], [at[0] - d[1] * b * t, y + rise * t + 0.01, at[1] + d[0] * b * t], 0.095, TILES[Math.floor(hash(i * 100 + j, Math.round(u)) * 4)], 0.085, 6); }
       stick('plain', [p[0], y, p[1]], [l[0], y + rise + 0.03, l[1]], 0.12, CLAY);
     }
     if (ridge > 0) stick('plain', [top[0][0], y + rise + 0.03, w], [top[1][0], y + rise + 0.03, w], 0.14, CLAY);
@@ -171,7 +171,7 @@ export function build(k, detail) {
   }
 
   // Up close the shapes keep the frame of the house, so that their grain runs along its walls. From afar they join the skyline's own batch.
-  if (!far) return { joints: { house: { at: AT, rot: [0, TURN, 0], parts: P, extra } } };
+  if (!far || miniature) return { joints: { house: { at: AT, rot: [0, TURN, 0], parts: P, extra } } };
   const place = { at: AT, rot: [0, TURN, 0] }; for (const L of Object.values(P)) k.put(L, place); for (const e of extra) k.put(e.geo, place);
   return { parts: P, extra };
 }

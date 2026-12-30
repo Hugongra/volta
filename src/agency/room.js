@@ -14,7 +14,7 @@ import { ORIGIN, PAVED, RISE, TURN, toOffice, toWorld } from './site.js';
 
 const PICTURED = ['prints', 'photos', 'brand', 'screens', 'rug'], APART = [...PICTURED, 'stone', 'parquet', 'shadow'];
 /** From here one sees the room through the windows, and the small things in it. */
-const SEE = 110, NEAR = 32;
+const SEE = 110, NEAR = [12, 20, 32];
 
 /** A step from her towards the camera. */
 const towards = (cam, p) => { const x = cam.x - p.x, z = cam.z - p.z, k = 1.1 / (Math.hypot(x, z) || 1); return [p.x + x * k, p.z + z * k]; };
@@ -53,7 +53,8 @@ export async function furnish(rest, owned) {
     root, triangles, table, sold: ids => front.sold(ids),
     update(dt, camera, own) {
       const { x: X, y: Y, z: Z } = camera.position, [u, w] = toOffice(X, Z), y = Y + under(camera) - own.base, away = Math.hypot(Math.max(0, Math.abs(u) - 9), Math.max(0, 3 - w, w - 15), Math.max(0, y - 5)), front1 = w < 14.5 && y < 9;
-      for (const m of big) m.visible = away < SEE && front1; for (const m of small) m.visible = away < NEAR && front1; table.root.visible = away < NEAR && front1; if (table.root.visible) table.update(dt); front.update(); lit(own);
+      const detail = front1 && away < NEAR[own.G.finish.level];
+      for (const m of big) m.visible = away < SEE && front1; for (const m of small) m.visible = detail; table.root.visible = detail; if (detail) table.update(dt); front.update(); lit(own);
     },
     dispose() { if (lamp) lamp.distance = lamp.userData.reach; root.removeFromParent(); table.dispose(); root.traverse(q => q.geometry?.dispose()); front.dispose(); f.dispose(); },
   };
