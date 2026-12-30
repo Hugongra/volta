@@ -32,10 +32,11 @@ function noise(x, z) {
 /** Rippled sand, seamless: its colour and which way it leans. */
 function sandTile(n = 256) {
   const high = new Float32Array(n * n),
-    wrap = (f, x, y) => f(((x % f.n) + f.n) % f.n, ((y % f.n) + f.n) % f.n),
     soft = (k) => {
-      const f = (i, j) => dice(i + k * 17, j + k * 29);
-      f.n = k;
+      const grid = new Float64Array(k * k);
+      for (let j = 0; j < k; j++)
+        for (let i = 0; i < k; i++) grid[j * k + i] = dice(i + k * 17, j + k * 29);
+      const sample = (i, j) => grid[(j % k) * k + (i % k)];
       return (x, y) => {
         const u = (x / n) * k,
           v = (y / n) * k,
@@ -44,7 +45,7 @@ function sandTile(n = 256) {
           a = smooth(u - i, 0, 1),
           b = smooth(v - j, 0, 1),
           l = THREE.MathUtils.lerp;
-        return l(l(wrap(f, i, j), wrap(f, i + 1, j), a), l(wrap(f, i, j + 1), wrap(f, i + 1, j + 1), a), b);
+        return l(l(sample(i, j), sample(i + 1, j), a), l(sample(i, j + 1), sample(i + 1, j + 1), a), b);
       };
     },
     bend = soft(4),
@@ -68,8 +69,13 @@ function sandTile(n = 256) {
         gx = (at(x + 1, y) - at(x - 1, y)) * 1.5,
         gy = (at(x, y + 1) - at(x, y - 1)) * 1.5,
         l = 1 / hypot(gx, gy, 1);
-      colour.set([214 * c, 196 * c, 160 * c, 255], k);
-      lean.set([(0.5 - 0.5 * gx * l) * 255, (0.5 - 0.5 * gy * l) * 255, (0.5 + 0.5 * l) * 255, 255], k);
+      colour[k] = 214 * c;
+      colour[k + 1] = 196 * c;
+      colour[k + 2] = 160 * c;
+      lean[k] = (0.5 - 0.5 * gx * l) * 255;
+      lean[k + 1] = (0.5 - 0.5 * gy * l) * 255;
+      lean[k + 2] = (0.5 + 0.5 * l) * 255;
+      colour[k + 3] = lean[k + 3] = 255;
     }
   return [colour, lean].map((d, i) => {
     const t = new THREE.DataTexture(d, n, n);
@@ -110,9 +116,8 @@ class Bed {
     this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
   }
-  height(x, z, edges) {
-    const y = this.sea.bed(x, z, edges),
-      deep = WATER - y;
+  height(x, z, y) {
+    const deep = WATER - y;
     // under the beach's own sand and its shallows (src/beach/surf.js) it keeps out of sight; further out it lies in long low waves
     return y - 0.05 - 0.3 * smooth(-deep, -0.4, 0.1) + 0.3 * (noise(x * 0.13, z * 0.13) - 0.6) * smooth(deep, 1.6, 2.6);
   }
@@ -131,9 +136,10 @@ class Bed {
       for (let i = 0; i < n; i++, k++) {
         const u = cx - half + i * CELL,
           w = cz - half + j * CELL,
-          weed = smooth(noise(u * 0.085 + 40, w * 0.085) * 0.75 + noise(u * 0.4, w * 0.4) * 0.25, 0.52, 0.68) * smooth(WATER - this.sea.bed(u, w, edges), 2, 3),
+          bed = this.sea.bed(u, w, edges),
+          weed = smooth(noise(u * 0.085 + 40, w * 0.085) * 0.75 + noise(u * 0.4, w * 0.4) * 0.25, 0.52, 0.68) * smooth(WATER - bed, 2, 3),
           pale = 0.85 + 0.25 * noise(u * 0.21, w * 0.21 + 70);
-        P.setXYZ(k, u, this.height(u, w, edges), w);
+        P.setXYZ(k, u, this.height(u, w, bed), w);
         T.setXY(k, u / 2.3 + 0.9 * noise(u * 0.11, w * 0.11 + 30), w / 2.3 + 1.6 * noise(u * 0.09 + 9, w * 0.09)); // the ripples bend, and never line up over the whole bottom
         C.setXYZ(k, pale * (1 - 0.62 * weed), pale * (1 - 0.54 * weed), pale * (1 - 0.66 * weed));
       }
