@@ -17,7 +17,7 @@ export class Taxi {
 
   get available() {
     const d = this.drive;
-    return d.on && !d.races.state && !d.races.dare.now && !d.chase.state && !d.selfDrive.active && !d.body.damage?.dead && !d.leaving;
+    return d.on && !d.races.state && !d.races.dare.now && !d.chase.state && !d.selfDrive.active && !d.body.light && !d.body.damage?.dead && !d.leaving;
   }
 
   toggle() {

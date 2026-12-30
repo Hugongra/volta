@@ -66,7 +66,7 @@ export class Obstacles {
 
   /** A corner that catches by less than a forearm slips past and scrapes, instead of stopping the car dead: the touch turned sideways. A thin post has to be met with the middle of the bonnet to stop it. */
   glance(body, t) {
-    const wide = Math.abs(t.side); if (!wide || wide > (t.thin ? POLE : CORNER) || Math.abs(t.nx * body.fx + t.nz * body.fz) < .75 || body.speed < .1) return t;
+    const wide = Math.abs(t.side); if (!wide || wide > (t.thin ? POLE : CORNER) * (body.light ? .4 : 1) || Math.abs(t.nx * body.fx + t.nz * body.fz) < .75 || body.speed < .1) return t;
     const s = Math.sign(t.side), k = 1 - .25 * wide; body.vx *= k; body.vz *= k; return { ...t, nx: -body.fz * s, nz: body.fx * s, depth: t.radius ? wide : Math.min(wide, SLIP) };
   }
 
@@ -85,7 +85,7 @@ export class Obstacles {
     }
     for (const L of [T.loose, T.racers, T.police || []]) for (const v of L) { if (v.loose === body) continue; const t = carTouch(body, v.loose); if (t) yield [t, v]; }
     for (const t of this.still(body)) {
-      if (body.player && t.prop) breakables?.push(t);
+      if (body.player && t.prop && !body.light) breakables?.push(t);
       else yield [t, null];
     }
   }
@@ -99,7 +99,7 @@ export class Obstacles {
       const right = t.nx * Math.cos(v.yaw) + t.nz * Math.sin(v.yaw); this.shift(v, -(Math.sign(right) || 1) * (t.depth + .25));
     }
     const breakables = body.player && body.speed > 0 ? [] : null, met = [...this.touches(body, breakables)];
-    if (breakables && this.dockBikes) {
+    if (breakables && this.dockBikes && !body.light) {
       for (const item of this.dockBikes.grid.near(body.x, body.z, body.hl + 1)) {
         if (item.gone) continue;
         const t = postTouch(body, item.x, item.z, .5);

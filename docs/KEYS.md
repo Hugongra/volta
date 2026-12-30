@@ -38,7 +38,7 @@ In a hire boat (`src/boats/`, docs/BOATS.md): W throttle, S brake and at a stop 
 
 On the lifts and platforms of the four towers, and in the air (`src/jump/jump.js`, docs/PARACHUTE.md): E up, down again and off a roof, Space jump and open the parachute, A D steer, W faster, S brake.
 
-On foot beside a car that is not one's own, E steals it (`src/drive/steal.js`). With a gamepad X boosts and Y is slow motion.
+On foot beside a car that is not one's own, E steals it (`src/drive/steal.js`). Beside a parked motorbike, or a scooter that has stopped in the traffic, E takes that one (`src/drive/moto/`, docs/MOTORBIKE.md); the keys are those of the car, V shows chase and her own eyes. With a gamepad X boosts and Y is slow motion.
 
 ## Buttons on the screen
 
