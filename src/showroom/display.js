@@ -20,6 +20,15 @@ class Shown {
   }
   /** Leaves out what only a moving car needs, and the shadow of the sun, which the roof keeps out. */
   strip(o) { for (const q of [...o.children]) { this.strip(q); if (q.isMesh) { q.castShadow = false; if (q.name === 'shade' || q.name === 'swept') q.removeFromParent(); } } }
+  dispose() {
+    for (const m of [...this.list, this.mats.stain, this.mats.plate]) m.dispose();
+    this.mats.solid.userData.own.cFinish.value.dispose();
+    this.model.traverse(o => {
+      if (!o.isMesh) return;
+      o.cellDropped = true;
+      if (o.renderOrder === -2) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); }
+    });
+  }
   paint(i) { this.colour = i; this.mats.wear(i); }
   turn(by) {
     const { root, x, z, S } = this, yaw = this.yaw += by, fx = Math.sin(yaw), fz = -Math.cos(yaw), flat = this.stand.table;
@@ -39,21 +48,31 @@ export class Display {
   load(prepare) {
     return this.coming ??= (async () => {
       for (const stand of STANDS.slice(this.cars.length)) {
-        if (!this.files.has(stand.id)) this.files.set(stand.id, loadCar(stand.id)); const files = await this.files.get(stand.id); if (this.gone) return;
-        const shown = new Shown(stand, files, this.light, this.eye); await prepare(shown.root); if (this.gone) return; this.cars.push(shown); this.group.add(shown.root);
+        const files = this.files.get(stand.id) ?? await loadCar(stand.id); if (this.gone) return;
+        this.files.set(stand.id, files);
+        const shown = this.preparing = new Shown(stand, files, this.light, this.eye);
+        await prepare(shown.root); if (this.gone) return;
+        this.preparing = null; this.cars.push(shown);
       }
-    })().catch(e => { console.warn('Saló Motors: a car did not load', e); this.files.clear(); setTimeout(() => { this.coming = null; }, 15000); });
+    })().catch(e => {
+      if (this.gone) return;
+      this.preparing?.dispose(); this.preparing = null;
+      console.warn('Saló Motors: a car did not load', e); setTimeout(() => { this.coming = null; }, 15000);
+    });
   }
   step(dt, camera, night) {
     for (const c of this.cars) {
-      const d = Math.hypot(camera.x - c.x, camera.z - c.z); c.root.visible = d < SEEN; if (!c.root.visible) continue;
+      const d = Math.hypot(camera.x - c.x, camera.z - c.z); c.root.visible = d < SEEN;
+      if (!c.root.visible) { c.root.removeFromParent(); continue; }
+      if (!c.root.parent) this.group.add(c.root);
       c.lod(d); c.S.lit.value[0] = 1; c.S.lit.value[2] = .5 * night; if (c.stand.table) c.turn(dt * TURN); for (const m of c.list) m.envMapIntensity = 1.3 - .5 * night;
     }
   }
   near(x, z, reach) { let best = null, least = reach; for (const c of this.cars) { const d = c.far(x, z); if (d < least) { least = d; best = c; } } return best; }
   dispose() {
     this.gone = true; this.group.removeFromParent();
-    for (const c of this.cars) { for (const m of [...c.list, c.mats.stain, c.mats.plate]) m.dispose(); c.mats.solid.userData.own.cFinish.value.dispose(); c.model.traverse(o => { if (o.isMesh && o.renderOrder === -2) { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); }
-    for (const p of this.files.values()) p.then(files => { for (const f of files) for (const { geometry } of f.meshes) geometry.dispose(); }).catch(() => {});
+    this.preparing?.dispose();
+    for (const c of this.cars) c.dispose();
+    for (const files of this.files.values()) for (const f of files) for (const { geometry } of f.meshes) geometry.dispose();
   }
 }
