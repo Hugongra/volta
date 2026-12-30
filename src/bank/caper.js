@@ -39,7 +39,7 @@ export class Caper {
   enter(room) { this.room = room; this.stage.scene.add(room.root); this.turning = false; this.ajar(0); this.staff = Staff.of(this); if (this.rules.phase !== 'calm') this.rules.end(0); }
   drop(room) { dispose(room.root); }
   /** Lets go of the room and sends its people back to the street. */
-  end() { this.staff?.leave(); this.staff = null; this.turning = false; this.hud.turn(null); if (this.room) dispose(this.room.root); this.room = null; }
+  end() { this.staff?.leave(); this.staff = null; this.turning = false; this.hud.turn(null); this.hud.show('', ''); if (this.room) dispose(this.room.root); this.room = null; }
   /** She is out by some other way than the door, by the map for one: nothing goes with her. */
   quit() { this.end(); if (this.rules.phase === 'open') this.lose('Left behind', 'the bag is still down there'); }
   /** Out by the front door. With something in the bag it begins in earnest. */
@@ -80,6 +80,7 @@ export class Caper {
   /** Once a step while she is on foot. */
   step(dt) {
     const R = this.rules, inside = this.bank.on; let own = null, seen = false;
+    if (!inside && R.phase === 'calm') { if (R.shut) R.step(dt, null, false); return; }
     if (inside) {
       own = this.own; this.staff?.step(dt); this.seen = seen = !!this.staff?.sees(own, this.foot.y - this.room.floors.fy);
       if (this.turning && (own[1] > -9.8 || Math.abs(own[0]) > 1.5)) this.turning = false; if (this.turning) R.dial?.step(dt); if (R.phase === 'open' && this.door < 1) this.ajar(Math.min(1, this.door + dt / DOOR));
@@ -93,7 +94,8 @@ export class Caper {
   }
   /** Once a picture, however she moves: on the bike the Guardia comes, and when nobody is behind her any more the bag is hers. */
   ride(dt) {
-    const R = this.rules, heat = this.play.heat, mode = this.play.mode(); if (mode !== 'foot') R.shut = Math.max(0, R.shut - dt); // on foot step() counts
+    const R = this.rules; if (R.phase === 'calm' && !R.shut) return;
+    const heat = this.play.heat, mode = this.play.mode(); if (mode !== 'foot') R.shut = Math.max(0, R.shut - dt); // on foot step() counts
     if (R.phase === 'street') {
       if (mode === 'ride') { const L = this.play.lesson; L.seen = true; if (L.on) L.end(true); heat.off = false; heat.steal(R.force); R.phase = 'chase'; this.play.hud.pop('Guardia Urbana!', 0, { note: 'Lose them, and the loot is yours' }); this.strip(); }
       else if (mode === 'pigeon' || mode === 'drive') this.lose('Left behind', mode === 'pigeon' ? 'the bag is too heavy for wings' : 'the bag stayed on the pavement');
@@ -116,7 +118,7 @@ export class Caper {
 
   // ---- drawing
   /** k: how far the round door is open, from 0 to 1. She can pass once the leaf is out of the way. */
-  ajar(k) { this.door = k; const { leaf, wheel, gate } = this.room; wheel.rotation.z = -smooth(k, 0, .47) * 2.3 * Math.PI; leaf.position.x = -4.17 * smooth(k, .38, 1); for (const g of gate) g.open = k > .8 ? 1 : 0; }
+  ajar(k) { this.door = k; const { leaf, wheel, gate, stock } = this.room; stock.visible = k > 0; wheel.rotation.z = -smooth(k, 0, .47) * 2.3 * Math.PI; leaf.position.x = -4.17 * smooth(k, .38, 1); for (const g of gate) g.open = k > .8 ? 1 : 0; }
   draw(finish, camera, dt) {
     const b = this.bank.b, f = this.foot, scene = this.stage.scene; b.mode = 'below'; b.depth = 1; b.open(null); b.above.tick(); if (b.hero.parent !== scene) scene.add(b.hero); if (camera.parent && camera.parent !== scene) scene.add(camera);
     this.stage.follow(f.pos.x, f.y, f.pos.z); this.staff?.draw(camera, dt); const night = U.uNight.value, wet = U.uWet.value;

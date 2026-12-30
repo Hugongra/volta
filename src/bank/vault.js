@@ -65,7 +65,7 @@ function trolley(k, [x, z], kind) {
       }
     }
   }
-  k.put(brass, x, y0 + .753, z + .48, 1.24, .245, .056, 'pad', 'metal'); k.label(x, y0 + .75, z + .515, 1.2, .22, gold ? 'O R   ·   999,9' : 'E F E C T I U'); return heaps.map(heap => { const root = heap.finish(); k.root.add(root); return root; });
+  k.put(brass, x, y0 + .753, z + .48, 1.24, .245, .056, 'pad', 'metal'); k.label(x, y0 + .75, z + .515, 1.2, .22, gold ? 'O R   ·   999,9' : 'E F E C T I U'); return heaps.map(heap => heap.finish());
 }
 
 function reserve(k) {
@@ -92,5 +92,6 @@ export function vault(k, F) {
   F.wall([-half, back + .1], [half, back + .1], y, y + high); for (const [x, z] of [CASH, GOLD]) F.block(x - .95, z - .52, x + .95, z + .52, y, y + 1.12);
   // low, so that the eye behind her still sees over it
   const gate = [[[-1.95, -11.35], [1.95, -11.35]], [[-1.95, -11.35], [-1.95, -12.2]], [[1.95, -11.35], [1.95, -12.2]]].map(([a, b]) => F.gate(a, b, 0, 1.2));
-  wall(k); stairs(k); reserve(k); const heaps = { cash: trolley(k, CASH, 'cash'), gold: trolley(k, GOLD, 'gold') }, { leaf, wheel } = door(k.looks); k.root.add(leaf); return { heaps, leaf, wheel, gate };
+  wall(k); stairs(k); reserve(k); const heaps = { cash: trolley(k, CASH, 'cash'), gold: trolley(k, GOLD, 'gold') }, { leaf, wheel } = door(k.looks);
+  const stock = new T.Group(); stock.add(...heaps.cash, ...heaps.gold); k.root.add(stock, leaf); return { heaps, stock, leaf, wheel, gate };
 }
