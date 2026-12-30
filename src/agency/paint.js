@@ -269,7 +269,6 @@ function board(g, pictures) {
 }
 
 function screens(g) {
-  
     g.fillStyle = '#f4efe4';
     g.fillRect(0, 0, 512, 288);
     g.fillStyle = BRAND.green;

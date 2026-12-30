@@ -315,4 +315,3 @@ export function counter(p) {
     p.contact(0, 0.22, 5.4, 2);
   });
 }
-
