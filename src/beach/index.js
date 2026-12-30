@@ -176,7 +176,17 @@ export class Beaches {
     for (const segment of group.segments) this.shore.take(segment, ...segment);
     this.live.delete(cell.key);
   }
+  /** The sea opens to a walker who comes down to the water: src/beach/swim, loaded only then. */
+  async bathe() {
+    const foot = this.vendors.foot;
+    if (this.bathing || !foot.on || foot.away || this.distance(foot.pos.x, foot.pos.z) >= FALL) return;
+    this.bathing = true;
+    const { Swim } = await import('./swim/index.js');
+    this.swim = new Swim(this, window.LDN);
+  }
   update(camera, sky, t) {
+    this.bathe();
+    this.swim?.update(camera, t);
     if (!this.people || (!this.live.size && !this.visible)) return;
     const { x, z, y } = camera.position,
       dt = Math.min(0.1, Math.max(0, t - (this.time ?? t)));
@@ -212,7 +222,7 @@ export class Beaches {
     this.visible = things.length + people.length;
     this.furniture.draw(things.sort(nearest));
     this.people.draw(people.sort(nearest), t);
-    stir(this.people.rows);
+    stir(this.swim?.stirs(this.people.rows) ?? this.people.rows);
     this.prints ??= new Prints(this, this.vendors.foot);
     this.prints.draw(camera.position, people, t);
   }

@@ -6,7 +6,7 @@ Start at Sant Sebastià and follow the promenade north to Llevant. Choose **Midd
 
 ## At the water’s edge
 
-Look back after walking or cycling on the sand. Waves wash away the marks they reach. Watch a bather stand still and let the foam run over their feet, or follow a swimmer’s wake beyond the breakers. Only the beach crowd swims. The Fòrum bathing area is not a sand beach.
+Look back after walking or cycling on the sand. Waves wash away the marks they reach. Watch a bather stand still and let the foam run over their feet, or follow a swimmer’s wake beyond the breakers. The rider can [swim and dive](SWIMMING.md) too. The Fòrum bathing area is not a sand beach.
 
 ![Breakers, wet sand, wading, swimming, footprints and a bicycle track](beach-shore.webp)
 
