@@ -20,7 +20,7 @@ Rows of three stand all over the Eixample and round Plaça de Catalunya, the nea
 | big scooter | the same, larger, with a tall screen | 2.7 s | 137 km/h |
 | motorbike | an unfaired twin | 1.8 s | 201 km/h |
 
-A blow of more than 34 km/h throws her off. She rolls over the road and gets up; nobody is hurt. The bike lies on its side, and E beside it picks it up. Left somewhere, it stands on its side stand until she is far away. Damage, chase, radio and boost are those of the cars; taxi fares are not offered.
+A blow of more than 34 km/h throws her off. She rolls over the road and gets up; nobody is hurt. The bike lies on its side, and E beside it picks it up. Left somewhere, it stands on its side stand until she is far away. Damage, chase, radio and boost are those of the cars. Instead of taxi fares there is [food to deliver](DELIVERY.md).
 
 ## How it rides
 

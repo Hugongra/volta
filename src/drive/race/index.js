@@ -31,7 +31,7 @@ export class Races {
   get store() { const S = this.saved(); return S.races ??= { money: 0, best: {}, won: [] }; }
 
   /** The start one stands at in the car, slow enough to mean it. */
-  here() { const D = this.drive, c = D.body; if (!D.on || D.taxi.on || this.on || c.speed > SLOW || D.chase?.state) return null; return this.places.find(p => Math.hypot(p.x - c.x, p.z - c.z) < NEAR)?.race || null; }
+  here() { const D = this.drive, c = D.body; if (!D.on || D.working || this.on || c.speed > SLOW || D.chase?.state) return null; return this.places.find(p => Math.hypot(p.x - c.x, p.z - c.z) < NEAR)?.race || null; }
   /** Enter: starts the race one stands at, or the same one again. True if there was one. */
   enter() { if (this.on || this.dare.take()) return true; if (this.state === 'done') { this.again(); return true; } const id = this.here()?.id; if (!id) return false; this.begin(id); return true; }
   again() {
@@ -47,7 +47,7 @@ export class Races {
     return this.season ??= new Season(this);
   }
   async begin(id, kit = null) {
-    const race = RACES.find(r => r.id === id), D = this.drive; if (!race || this.on) return; if (D.taxi.on) return D.ui.toast('Taxi mode', 'Press X to go off duty first.', '', 2200); if (D.chase?.on) return D.ui.toast('Not now', 'First lose the police.', '', 2200); this.close(); this.dare.drop(); this.meet.clear(); this.state = 'coming'; this.race = race;
+    const race = RACES.find(r => r.id === id), D = this.drive; if (!race || this.on) return; if (D.working) return D.ui.toast(D.taxi.on ? 'Taxi mode' : 'Express Delivery', 'Press X to go off duty first.', '', 2200); if (D.chase?.on) return D.ui.toast('Not now', 'First lose the police.', '', 2200); this.close(); this.dare.drop(); this.meet.clear(); this.state = 'coming'; this.race = race;
     const entry = this.entry = {};
     try {
       if (!this.course) {

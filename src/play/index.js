@@ -43,7 +43,7 @@ export class Play {
     if (!this.day.on || this.walk?.gps?.()?.inside?.on) return null;
     if (mode === 'ride') return this.lesson.on && !this.runs.now ? this.lesson : null;
     if (mode === 'foot') return this.walk?.at >= 0 && !this.walk.seat && !this.walk.foot.ask.open ? this.walk : null;
-    if (mode === 'drive' && (this.drive.races.state || this.drive.chase.state || this.drive.taxi.on)) return null;
+    if (mode === 'drive' && (this.drive.races.state || this.drive.chase.state || this.drive.working)) return null;
     return this.practice[mode]?.on ? this.practice[mode] : null;
   }
   skipLesson() {
@@ -84,7 +84,7 @@ export class Play {
   write() {
     const H = this.hud, mode = this.mode(), riding = mode === 'ride', L = this.tutorial(mode)?.show(), R = riding && this.runs.now, Z = riding && this.snatch?.run.on;
     this.missions.check(mode);
-    const busy = R || Z || this.left > 0 || this.drive.races.state || this.drive.chase.state || this.drive.taxi.on || this.walk.foot.ask.open;
+    const busy = R || Z || this.left > 0 || this.drive.races.state || this.drive.chase.state || this.drive.working || this.walk.foot.ask.open;
     const learnt = riding ? this.saved.taught && !this.lesson.on : mode === 'foot' ? this.saved.strolled : this.saved.lessons?.[mode];
     const available = this.day.on && !busy && !this.drive.radio.open;
     this.missions.show(available && learnt ? mode : null);
