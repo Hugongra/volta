@@ -52,7 +52,7 @@ Her bike is sunk below the street during a walk, not hidden: its lamp is one of 
 
 ## The nightclub
 
-Sala Almogàvers, Carrer dels Almogàvers 122: dance to the beat, order at the bar. [NIGHTCLUB.md](NIGHTCLUB.md).
+Razzmatazz, Carrer dels Almogàvers 122: dance to the beat, order at the bar. [NIGHTCLUB.md](NIGHTCLUB.md).
 
 ## The harbour cable car
 
