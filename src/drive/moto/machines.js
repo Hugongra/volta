@@ -40,7 +40,7 @@ export async function machine(kind, hex, prepare) {
   for (const [i, p] of c.list.entries()) if (p.slot === 'tint') { const was = p.mat, q = was.clone(); q.onBeforeCompile = was.onBeforeCompile; q.customProgramCacheKey = () => was.customProgramCacheKey(); q.color.set(hex); m.meshes[i].material = q; coats.push(q); }
   /** s: { steer, front, rear: radians rolled, brake 0..1, stand 0..1 out, dive: nose up, rise: metres its springs are out } */
   m.pose = s => {
-    J.steer.rotation.y = -(s.steer || 0); J.front.rotation.x = -(s.front || 0); J.rear.rotation.x = -(s.rear || 0); J.brake.scale.setScalar((s.brake || 0) > .05 ? 1 : 1e-4); J.stand.rotation.x = -1.5 * (1 - (s.stand || 0));
+    J.steer.rotation.y = -(s.steer || 0); J.front.rotation.x = -(s.front || 0); J.rear.rotation.x = -(s.rear || 0); J.brake.visible = s.brake > .05; J.stand.rotation.x = -1.5 * (1 - (s.stand || 0));
     // the wheels stay on the road while the rest dives and squats
     J.front.position.y = y0 - (-c.joints.rear.at[2] * -(s.dive || 0) + (s.rise || 0)) / Math.cos(F.tilt); J.rear.position.y = r0 + c.joints.rear.at[2] * (s.dive || 0) - (s.rise || 0);
   };

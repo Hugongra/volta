@@ -24,15 +24,16 @@ export class Motos {
 
   /** The nearest parked one within an arm's length: { row, i, d, ... } or null. far(o): how far she stands from an outline. */
   near(p, far) {
-    const S = this.D.streets, fleet = this.fleet ??= S.parking?.fleets?.find(f => f?.id === 'moto_parked'); let best = null, bd = 9; if (!fleet?.grid) return null; const seen = fleet.grid.near(p.x, p.z, WARM); if (seen.some(q => Math.hypot(q.x - p.x, q.z - p.z) < WARM)) this.load().catch(() => {});
-    for (const item of [...seen, ...this.rows.map(r => r.item)]) { if (Math.hypot(item.x - p.x, item.z - p.z) > 4) continue; const row = this.rows.find(r => r.item === item); if (item.gone && !row) continue; ROW.forEach((_, i) => { if (row?.taken.includes(i)) return; const m = this.stands(item, i), away = far(m), yaw = this.D.foot.yaw, dx = m.x - p.x, dz = m.z - p.z, d = away + .35 * (1 - (dx * Math.sin(yaw) - dz * Math.cos(yaw)) / (Math.hypot(dx, dz) || 1)); /* the one she looks at */ if (away < REACH && d < bd) { bd = d; best = { item, row, i, kind: ROW[i][0], d: away, ...m }; } }); }
+    const S = this.D.streets, fleet = this.fleet ??= S.parking?.fleets?.find(f => f?.id === 'moto_parked'); let best = null, bd = 9; if (!fleet?.grid) return null; const seen = fleet.grid.near(p.x, p.z, WARM); if (seen.some(q => Math.hypot(q.x - p.x, q.z - p.z) < WARM)) { this.idle = 0; if (!this.parts) this.load().catch(() => {}); }
+    for (const { item } of this.rows) if (!seen.includes(item)) seen.push(item);
+    for (const item of seen) { if (Math.hypot(item.x - p.x, item.z - p.z) > 4) continue; const row = this.rows.find(r => r.item === item); if (item.gone && !row) continue; ROW.forEach((_, i) => { if (row?.taken.includes(i)) return; const m = this.stands(item, i), away = far(m), yaw = this.D.foot.yaw, dx = m.x - p.x, dz = m.z - p.z, d = away + .35 * (1 - (dx * Math.sin(yaw) - dz * Math.cos(yaw)) / (Math.hypot(dx, dz) || 1)); /* the one she looks at */ if (away < REACH && d < bd) { bd = d; best = { item, row, i, kind: ROW[i][0], d: away, ...m }; } }); }
     return best;
   }
   stands(item, i) { const [, [x, z, a]] = ROW[i], c = Math.cos(item.yaw), s = Math.sin(item.yaw), yaw = item.yaw - a; return { x: item.x + c * x - s * z, z: item.z + s * x + c * z, yaw, fx: Math.sin(yaw), fz: -Math.cos(yaw), hl: HL, hw: HW }; }
 
   /** Takes machine i out of its row; the others stay, with posts of their own. */
   async take(q, P) {
-    const { D } = this, S = D.streets, T = D.traffic, ti = T.types.findIndex(t => t.id === 'moto_scooter'), hex = ROW[q.i][2] ?? q.item.color, v = { ...T.fresh(ti, 0, 0, 1, { x: q.x, z: q.z, dx: 0, dz: -1 }), yaw: q.yaw, color: hex, v: 0, parked: true, moto: q.kind, real: true, keep: 1 }; v.state.empty = 1; v.look = await this.draw(P, v); T.types[ti].n++;
+    const { D } = this, S = D.streets, T = D.traffic, ti = T.types.findIndex(t => t.id === 'moto_scooter'), hex = ROW[q.i][2] ?? q.item.color, v = { ...T.fresh(ti, 0, 0, 1, { x: q.x, z: q.z, dx: 0, dz: -1 }), yaw: q.yaw, color: hex, v: 0, parked: true, moto: q.kind, real: true, keep: 1, rest: 0 }; v.state.empty = 1; v.look = await this.draw(P, v); T.types[ti].n++;
     let row = q.row; const taken = [...(row?.taken || []), q.i], left = taken.length < 3 ? await P.rest(taken, q.item.color, D.prepare) : null;
     if (!row) { this.rows.push(row = { item: q.item, taken: [] }); const post = S.posts.near(q.item.x, q.item.z, 1.2).find(o => o[3] === undefined && o.prop?.item === q.item); row.prop = post?.prop; if (row.prop) S.smash(row.prop); else q.item.gone = true; }
     row.taken = taken; this.fill(row, left); const b = v.loose = new LooseBody(MOTOS[v.moto].mass - 66, HL, HW); b.place(q.x, q.z, q.yaw); b.damage = new Damage(); b.vehicle = v; b.light = true; T.loose.push(v); this.list.push(v); v.look.rest(v, 1); return v;
@@ -54,7 +55,7 @@ export class Motos {
     if (moto) { const way = this.way(moto); if (!way) return D.ui.toast('It is boxed in', 'Something stands in the way.', '', 2200); v = await this.take(moto, P); if (!stay()) return; await this.pull(v, way, P); }
     else {
       const crewed = !v.state.empty; if (!v.loose) { v.moto = 'scooter'; v.v = 0; v.look = await this.draw(P, v); if (v.gone || !stay()) { v.look.dispose(); return; } const { x, z, yaw } = v; D.obstacles.loosen(v); const b = v.loose = new LooseBody(130, HL, HW); b.place(x, z, yaw); b.vehicle = v; b.light = true; v.real = true; this.list.push(v); }
-      v.keep = 1; v.loose.vx = v.loose.vz = v.loose.spin = 0; v.fallen = 0; if (crewed) this.asked(v); const at = this.beside(v.loose); await T.walk(v.loose, { ...at, side: -1, yaw: v.yaw }); if (!stay()) return; v.crewed = crewed;
+      v.keep = 1; v.loose.vx = v.loose.vz = v.loose.spin = 0; v.rest = v.fallen = 0; if (crewed) this.asked(v); const at = this.beside(v.loose); await T.walk(v.loose, { ...at, side: -1, yaw: v.yaw }); if (!stay()) return; v.crewed = crewed;
     }
     if (!F.active || !stay()) return; const b = v.loose, S = v.look; b.vx = b.vz = b.spin = 0;
     await F.start('mount', ON, { pose: t => P.mount(F.t, t / ON, this.sat(P, v)) }); await ready; if (!stay()) return;
@@ -103,8 +104,14 @@ export class Motos {
 
   /** Once a step of the world. */
   step(dt) {
-    const D = this.D, p = D.bike.pos, T = D.traffic; for (let i = this.list.length - 1; i >= 0; i--) { const v = this.list[i]; if (v === D.car) continue; if (!T.loose.includes(v)) { v.look.dispose(); this.list.splice(i, 1); continue; } v.look.rest(v, dt); }
+    const D = this.D, p = D.bike.pos, T = D.traffic;
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const v = this.list[i]; if (v === D.car) continue;
+      if (!T.loose.includes(v)) { v.look.dispose(); this.list.splice(i, 1); continue; }
+      v.look.root.visible = Math.hypot(v.x - p.x, v.z - p.z) <= AWAY;
+      if (v.pushed || v.rest < 2) v.look.rest(v, dt);
+    }
     for (let i = this.rows.length - 1; i >= 0; i--) { const r = this.rows[i]; if (Math.hypot(r.item.x - p.x, r.item.z - p.z) > AWAY) { this.restore(r); this.rows.splice(i, 1); } }
-    if (this.parts && !this.list.length && !this.rows.length && (this.idle += dt) > IDLE) { this.idle = 0; this.parts.then(P => P.forget()); }
+    if (this.parts && !this.list.length && !this.rows.length && (this.idle += dt) > IDLE) { this.idle = 0; this.parts.then(P => P.forget()); this.parts = null; }
   }
 }
