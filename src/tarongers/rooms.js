@@ -64,7 +64,8 @@ export async function furnish(rest) {
     /** Of the other floor one sees only what shows in the stairwell. */
     update(dt, camera, own) {
       f.update(t += dt); const { x: X, y: Y, z: Z } = camera.position, [u, w] = toHouse(X, Z), y = Y + under(camera) - own.base, d = Math.hypot(Math.max(0, Math.abs(u) - 11.4), Math.max(0, 15 - w, w - 30), Math.max(0, y - 8)), inside = d === 0 && y < 8, upstairs = y > FLOOR + 0.2;
-      for (const s of storeys) { const same = !inside || (s.y > 0) === upstairs; for (const m of s.big) m.visible = d < SEE; for (const m of s.small) m.visible = d < NEAR && (same || w > 22); }
+      root.visible = d < SEE;
+      for (const s of storeys) { const same = !inside || (s.y > 0) === upstairs; for (const m of s.small) m.visible = d < NEAR && (same || w > 22); }
       panes.visible = fire.visible = d < NEAR; lit(own);
     },
     dispose() { if (lamp) lamp.distance = lamp.userData.reach; root.removeFromParent(); root.traverse(q => q.geometry?.dispose()); f.dispose(); },

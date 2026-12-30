@@ -1,4 +1,5 @@
 // A house one can walk into without a cut: Vil·la Lorda (index.js here) and Casa dels Tarongers (src/tarongers). The outside is an ordinary landmark; this part grows its trees, brings the rooms when somebody is near, and lets her in while the city goes on round her.
+import { shedAll } from '../lean.js';
 import { H } from '../land.js';
 import { hash } from '../data.js';
 
@@ -31,7 +32,7 @@ export class OpenHouse {
   }
   async bring() {
     this.busy = true;
-    try { const part = await this.plan.load(), rooms = await part.furnish(breath); if (part.floors) this.floors ??= part.floors(this.base); await this.b.above.ready(this.b.street, rooms.root, breath); this.b.street.add(rooms.root); this.rooms = rooms; this.shelter(true); }
+    try { const part = await this.plan.load(), rooms = await part.furnish(breath); if (part.floors) this.floors ??= part.floors(this.base); if (this.G.world.lean) shedAll(rooms.root); await this.b.above.ready(this.b.street, rooms.root, breath); this.b.street.add(rooms.root); this.rooms = rooms; this.shelter(true); }
     catch (e) { this.failed = true; console.error(this.plan.name, e); } finally { this.busy = false; }
   }
   /** The rain stays outside. */

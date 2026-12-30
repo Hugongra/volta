@@ -72,5 +72,8 @@ export class Finishes {
     for (const k of ['solid', 'sheet', 'low', 'high', 'glass', 'outside', 'fire']) f[k].name = 'tarongers ' + k; return f;
   }
   update(t) { const k = 0.85 + 0.1 * Math.sin(t * 7.3) + 0.08 * Math.sin(t * 12.7 + 1); Finishes.fire.value = k; this.fire.color.setScalar(k * 1.3); }
-  dispose() { for (const v of Object.values(this)) if (v.isMaterial) v.dispose(); for (const t of Object.values(this.pictures)) t.dispose(); }
+  dispose() {
+    for (const k of ['grain', 'weave']) if (Finishes[k].value === this.pictures[k]) Finishes[k].value = null;
+    for (const v of Object.values(this)) if (v.isMaterial) v.dispose(); for (const t of Object.values(this.pictures)) t.dispose();
+  }
 }
