@@ -76,6 +76,10 @@ Search the map for `Lorda` and walk up the steps by the bronze gate. The house i
 
 Search the map for `Tarongers`: a Mediterranean villa with orange trees and a pool on the Avinguda de Pearson, open to visitors. The house is invented, its empty plot is not. [How it is made](TARONGERS.md).
 
+## Buying a home
+
+Search the map for `Vilars`: an estate agency on the Avinguda de Pedralbes. Go in and press E at the counter. Mercè shows three houses on her model table, sets the route to their doors and sells them: Casa dels Tarongers, the Passeig de Gràcia penthouse and Vil·la Lorda. What you carry out of the bank, earn with the taxi and win in races pays for them. In a house of your own, E beside the bed sleeps until morning. [How it is made](AGENCY.md).
+
 ## Parachute jumps
 
 On foot, open the map, search for `Parachute` and choose a tower. Press E at the lift, walk to the end of the board and press Space. Space again opens the parachute; W A S D steer it to the rings. More in docs/PARACHUTE.md.

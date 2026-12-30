@@ -300,3 +300,12 @@ https://sketchfab.com/3d-models/apx-70-low-poly-model-28ef95f2c0ef41a697b90c071f
 Changed: renamed, resized, taken apart into body, glass and wheels, given the
 game's own paint, lamps and number plates, simplified and packed. The names and
 figures in the game are invented.
+
+----- OFL-cinzel (the name on the front and on the wall of Àngels & Vilars, src/agency/brand.js)
+
+Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+
+The letters of one name were traced from this font; the font itself is not used.
+This Font Software is licensed under the SIL Open Font License, Version 1.1,
+printed in full above under OFL-cabin.
+https://scripts.sil.org/OFL

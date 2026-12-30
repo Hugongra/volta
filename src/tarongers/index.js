@@ -5,7 +5,7 @@ import { CORNER, FLOOR, RISE, STEPS, TREES, TURN, toHouse, toWorld } from './pla
 
 /** Everything that is looked up at the seats and the piano lies with the floors, which come with the rooms. */
 const PLAN = {
-  name: 'Casa dels Tarongers', line: 'An invented house on a real, empty plot.', text: 'It is open to visitors. The door stands open behind the three arches.',
+  id: 'tarongers', name: 'Casa dels Tarongers', line: 'An invented house on a real, empty plot.', text: 'It is open to visitors. The door stands open behind the three arches.',
   TURN, toWorld, toHouse, mid: [0, 17], corner: CORNER, rise: RISE, seats: [], piano: { u: 1e3, w: 1e3 }, ground: 0, upper: FLOOR, roof: [-11.6, 11.6, 14.7, 30.3],
   async load() {
     const [{ furnish }, { floorsOf, SEATS, PIANO }] = await Promise.all([import('./rooms.js'), import('./floors.js')]);

@@ -25,7 +25,7 @@ import { Traffic } from './traffic.js';
 import { Signs } from './signs.js';
 import { Sound } from './audio.js';
 import { UI } from './ui.js';
-import { STARTS, SIGHTS } from './places.js';
+import { STARTS, SIGHTS } from './places.js'; import { start as home } from './agency/homes.js';
 import { Reader, maker, standing } from './heritage.js';
 import { districtsReady } from './district.js';
 import { World, forget, early, footprints } from './world.js';
@@ -171,7 +171,7 @@ async function boot() {
   await districtsReady; const berths = FILM ? null : harbourPlan(); const land = loadLand(), [sp, parked, zones] = await Promise.all([loadPack('./data/streets.json', on), fetch('./data/parked.json').then(r => r.json()), fetch('./data/zones.json').then(r => r.json()), loadArt()]); await land; mapHere(); ui.progress(.62, 'Mixing brick, stone and tarmac'); await wait(); sky = new Sky(renderer, scene, T.noise); await document.fonts?.ready; await fronts;
   scene.userData.berths = await berths;
   ground = buildGround(sp.head, T, scene); streets = new Streets(sp, ground); city = new Houses(streets, T, { tex: makeSigns() }, scene, renderer); cells = new Cells(scene, streets, sp.head, parked.cells, { top: WALL_H, col: COL }); cells.seen = new Seen(scene, camera, renderer);
-  const s = STARTS[0], [x, z] = project(s[1], s[2]);
+  const s = home(ui.saved.play) || STARTS[0], [x, z] = project(s[1], s[2]);
   cells.follow(x, z);
   ui.progress(.66, 'Raising the landmarks'); await wait();
   bike = new Bike(scene, streets); world = new World(scene, streets); world.lean = lean; await world.build(f => ui.progress(.66 + f * .04)); for (const m of world.marks) for (const [outline, high] of m.meta.hides || []) cells.seen.hide(outline.map(([x, z]) => [x + m.x, z + m.z]), high); horizon = new Horizon(scene, sky, { renderer, ground, holes: footprints() }); horizon.hurry = true; horizon.start(); /* its worker lays out the far city while the near one is built */ let nn = 0; const step = name => () => { nn++; ui.progress(.7 + .16 * Math.min(1, nn / 70), name); };

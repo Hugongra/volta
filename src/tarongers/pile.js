@@ -93,15 +93,15 @@ export class Pile {
   }
 }
 
-/** Melts shapes of several slots into one. L: [[slot, shapes], ...]. */
-export function melt(L) {
+/** Melts shapes of several slots into one. L: [[slot, shapes], ...]. table: how the slots behave. */
+export function melt(L, table = SLOT) {
   let n = 0, m = 0;
   for (const [, G] of L) for (const g of G) { n += g.attributes.position.count; m += g.index.count; }
   if (!n) return null;
   const P = new Float32Array(n * 3), N = new Int8Array(n * 4), C = new Uint16Array(n * 4), T = new Float32Array(n * 2), K = new Uint8Array(n * 4), I = new Uint32Array(m), full = 65535 / BRIGHT;
   let o = 0, e = 0;
   for (const [slot, G] of L) {
-    const k = SLOT[slot].map((v, i) => i < 3 ? Math.round(v * 255) : v * 100);
+    const k = table[slot].map((v, i) => i < 3 ? Math.round(v * 255) : v * 100);
     for (const g of G) {
       const a = g.attributes, c = a.position.count, ix = g.index.array;
       P.set(a.position.array.subarray(0, c * 3), o * 3); T.set(a.uv.array.subarray(0, c * 2), o * 2);

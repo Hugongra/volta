@@ -37,6 +37,6 @@ Open the map with M, search for `Tarongers` and start there. On foot, go up the 
 ## Other than in the original
 
 - The pool is 1.5 m deep, not 2.05: below that lies the real slope.
-- Left out: the sign of the estate agency at the gate, and buying the house.
+- Left out: the sign of the estate agency at the gate. How one buys the house: [AGENCY.md](AGENCY.md).
 
 Ported from my own game, [Barcelona Open City](https://barcelonaopencity.com): name, place, layout, measures and furnishing.

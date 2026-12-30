@@ -2,13 +2,14 @@
 import { shedAll } from '../lean.js';
 import { H } from '../land.js';
 import { hash } from '../data.js';
+import { YOURS, homeOf, owns, sleep, visited } from '../agency/homes.js';
 
 const BRING = 150, DROP = 230, GREEN = 1500;
 const breath = () => new Promise(requestAnimationFrame);
 const CHORDS = [[57, 64, 69, 72, 76], [53, 60, 65, 69, 72], [48, 55, 64, 67, 72], [55, 62, 67, 71, 74]];
 
 export class OpenHouse {
-  /** plan: { name, line, text, TURN, toWorld, toHouse, mid: [u, w], corner: [u, w], rise, gate(u, w), away(u, w), trees(add), seats, piano, ground, upper, roof: [u0, u1, w0, w1]?, floors(y)?, load() }. load resolves to { furnish(rest), floors(y)? }. */
+  /** plan: { id (in src/agency/homes.js, if it is for sale), name, line, text, TURN, toWorld, toHouse, mid: [u, w], corner: [u, w], rise, gate(u, w), away(u, w), trees(add), seats, piano, ground, upper, roof: [u0, u1, w0, w1]?, floors(y)?, load(), bring?, drop? }. load resolves to { furnish(rest), floors(y)? }. */
   constructor(below, plan) { this.b = below; this.G = below.G; this.foot = below.foot; this.plan = plan; [this.x, this.z] = plan.toWorld(...plan.mid); this.foot.more.push(this); }
   get on() { return !!this.floors && this.foot.floor === this.floors; }
   /** How high u = w = 0 of the plan lies above the sea. */
@@ -18,8 +19,8 @@ export class OpenHouse {
   frame(dt, camera) {
     const { foot, plan } = this, d = Math.hypot(camera.position.x - this.x, camera.position.z - this.z);
     if (d < GREEN && !this.trees) this.trees = this.plant();
-    if (d < BRING) { if (plan.floors) this.floors ??= plan.floors(this.base); if (!this.rooms && !this.busy && !this.failed) this.bring(); }
-    else if (d > DROP && this.rooms && !this.on) { this.rooms.dispose(); this.rooms = null; this.welcomed = false; this.shelter(false); }
+    if (d < (plan.bring ?? BRING)) { if (plan.floors) this.floors ??= plan.floors(this.base); if (!this.rooms && !this.busy && !this.failed) this.bring(); }
+    else if (d > (plan.drop ?? DROP) && this.rooms && !this.on) { this.rooms.dispose(); this.rooms = null; this.welcomed = false; this.shelter(false); }
     this.rooms?.update(dt, camera, this);
     if (!this.floors || !foot.on) return;
     const [u, w] = plan.toHouse(foot.pos.x, foot.pos.z);
@@ -28,7 +29,7 @@ export class OpenHouse {
   }
   enter() {
     this.foot.land(this.floors); if (this.welcomed) return; this.welcomed = true;
-    this.G.ui.toast(this.plan.name, this.plan.line, this.plan.text, 5200);
+    const { id, name, line, text } = this.plan, { saved } = this.G.play; if (visited(saved, id)) this.G.ui.save(); this.G.ui.toast(name, ...owns(saved, id) ? YOURS : [line, text], 5200);
   }
   async bring() {
     this.busy = true;
@@ -48,11 +49,12 @@ export class OpenHouse {
   near() {
     const f = this.foot, { ground, upper, piano, seats } = this.plan; if (!this.on || f.sat || f.act) return null; const [u, w] = this.plan.toHouse(f.pos.x, f.pos.z), y = f.y - this.floors.fy; if (Math.abs(y - ground) > 0.3 && Math.abs(y - upper) > 0.3) return null;
     if (y < upper - 1 && Math.hypot(u - piano.u, w - piano.w) < 1.3) return { ...piano, name: 'at the piano and play', piano: true };
+    const bed = y > upper - 1 && owns(this.G.play.saved, this.plan.id) && homeOf(this.plan.id).bed; if (bed && Math.hypot(u - bed[0], w - bed[1]) < 1.15) return { bed };
     let b = null, bd = 1.15; for (const [su, sw, look, high, name, up] of seats) { const d = Math.hypot(su - u, sw - w); if (d < bd && !!up === y > upper - 1) { bd = d; b = { u: su, w: sw, look, high, name }; } } return b;
   }
-  hint() { const s = this.near(); return s ? `<kbd class="tap">E</kbd> Sit ${s.name}` : ''; }
+  hint() { const s = this.near(); return s ? `<kbd class="tap">E</kbd> ${s.bed ? 'Sleep until morning' : 'Sit ' + s.name}` : ''; }
   key(k) {
-    if (k !== 'use' || !this.on || this.foot.sat) return false; const s = this.near(); if (!s) return false;
+    if (k !== 'use' || !this.on || this.foot.sat) return false; const s = this.near(); if (!s) return false; if (s.bed) { sleep(this.G, this.plan.id); return true; }
     const f = this.foot, yaw = s.look * Math.PI / 2 - this.plan.TURN, [x, z] = this.plan.toWorld(s.u, s.w); this.seat = { ...s, back: [f.pos.x, f.pos.z] }; this.note = 0; this.beat = 0.8;
     f.glide(); f.pos.set(x + 0.32 * Math.sin(yaw), 0, z - 0.32 * Math.cos(yaw)); f.sat = s; this.G.walk.head = yaw; f.play('sit', { high: s.high, face: yaw }); f.h = ''; this.G.ui.hint('<kbd class="tap">E</kbd> Stand up'); return true;
   }

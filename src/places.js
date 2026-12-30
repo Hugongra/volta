@@ -10,6 +10,7 @@ export const SIGHTS = [
   ['Llanxes del Port Vell', 41.38062, 2.18486, 32, 'Walk down the gangway to the pontoon. Press E to take the motorboat or the jet ski.'], ['Llanxes del Port Olímpic', 41.38752, 2.19914, 32, 'Walk to the edge of the quay. Press E to take the motorboat or the jet ski.'],
   ['Vil·la Lorda', 41.39826, 2.10594, 45, 'An invented house on a real, empty plot. Go up the steps by the bronze gate: pool, hall and bedrooms are open.'],
   ['Casa dels Tarongers', 41.395595, 2.103739, 137, 'An invented house on a real, empty plot, open to visitors. Go up the steps from the avenue: courtyard, pool and both floors are open.'],
+  ['Àngels & Vilars', 41.3915843, 2.1168385, 40, 'An invented estate agency on a real, empty plot. Go in and talk to Mercè: three of the houses one can visit are for sale.'],
   ['Tibidabo · Rides', 41.42171, 2.11973, 70, 'Walk up to the Giradabo, L’Avió or the Talaia and press E at the gate. The city lies five hundred metres below.'],
   ['Saló Motors', 41.350371, 2.146282, 40, 'A car showroom on Passeig de la Zona Franca. Walk in, press E at a car, pick its paint and drive it out of the door.'],
   ['Llac de la Ciutadella', 41.38844, 2.18643, 42, 'Walk to the wooden jetty on the west bank. Press E to take a rowing boat.'],

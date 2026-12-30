@@ -5,7 +5,7 @@ import { CORNER, LEVEL, PIANO, RISE, SEATS, STEPS, TURN, floorsOf, plotLeft, plo
 import { OpenHouse } from './house.js';
 
 const PLAN = {
-  name: 'Vil·la Lorda', line: 'An invented house on a real, empty plot.', text: 'Nobody is at home and the doors are open. The steps lead up to the pool.',
+  id: 'villa-lorda', name: 'Vil·la Lorda', line: 'An invented house on a real, empty plot.', text: 'Nobody is at home and the doors are open. The steps lead up to the pool.',
   TURN, toWorld, toHouse, mid: [24, 25], corner: CORNER, rise: RISE, seats: SEATS, piano: PIANO, ground: LEVEL.main, upper: LEVEL.beds, floors: floorsOf, load: () => import('./rooms.js'),
   gate: (u, w) => u > STEPS.u0 && u < STEPS.u1 && w > 0.1 && w < 1.2, away: (u, w) => w < -0.15,
   /** Cypresses along the walls, palms at the corners, olives in pots. */

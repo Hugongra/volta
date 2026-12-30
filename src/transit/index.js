@@ -9,6 +9,7 @@ import { Penthouse } from '../penthouse/index.js';
 import { Pharmacies } from '../pharmacy/index.js';
 import { Villa } from '../villa/index.js';
 import { Tarongers } from '../tarongers/index.js';
+import { Agency } from '../agency/index.js';
 import { Nightclub } from '../nightclub/index.js';
 import { Shops } from '../shops/index.js';
 import { CableCar } from '../cablecar/index.js';
@@ -28,6 +29,7 @@ export async function start(G) {
   below.pharmacies = below.use(new Pharmacies(below));
   below.villa = below.use(new Villa(below)); // Vil·la Lorda: docs/VILLA.md
   below.tarongers = below.use(new Tarongers(below)); // Casa dels Tarongers: docs/TARONGERS.md
+  below.agency = below.use(new Agency(below)); // buying a home at Àngels & Vilars: docs/AGENCY.md
   below.nightclub = below.use(new Nightclub(below)); // docs/NIGHTCLUB.md
   below.shops = below.use(new Shops(below));
   below.cablecar = below.use(new CableCar(below));
