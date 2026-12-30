@@ -22,6 +22,8 @@ Everything is in `src/play/`. `src/main.js` makes one `Play` (index.js), calls `
 | `bus.js` | Events between this and the street (react, honk, thieves). Not ours: see the list at its top |
 | `mask.js`, `snatch.js`, `snatchrun.js`, `phones.js` | Thief mode and its button, phone snatching from the bike, the run Pispa!, and the phones, ranks and headlines: see Phone snatching below |
 
+[Banc Barcelona](BANK.md), in `src/bank/`, is a caper on foot that ends in the same pursuit: it calls `heat.steal()` as a snatched phone does.
+
 ## Up a kerb
 Tap Space (A on a pad) early enough for the front tyre to clear the stone, or slow to walking pace and take it square on. A late hop can still catch the front wheel. Rolling up costs speed and knocks the bars towards the line of the kerb. `Tricks.kerb` rolls `dice()` once on the way up at 1.8 m/s or more. The faster and more sideways the approach, the more likely a fall. A wheelie or a step down gives a smaller knock without that risk. A dropped kerb at a crossing is a smooth way up.
 

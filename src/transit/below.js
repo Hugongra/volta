@@ -37,6 +37,7 @@ export class Below {
     if (this.poblenou?.on) return this.poblenou.plan2d;
     if (this.nightclub?.on) return this.nightclub.plan2d;
     if (this.shops?.on) return this.shops.plan2d;
+    if (this.bank?.on) return this.bank.plan2d;
     const { floor, car } = this.foot;
     if (!floor || car) { this.plan = null; return null; }
     if (this.plan?.floor === floor && this.plan.zone === floor.now) return this.plan;
@@ -53,6 +54,7 @@ export class Below {
     if (this.pharmacies?.on) return this.pharmacies.place;
     if (this.nightclub?.on) return this.nightclub.place;
     if (this.shops?.on) return this.shops.place;
+    if (this.bank?.on) return this.bank.place;
     if (this.temple?.on) return this.temple.place;
     if (this.cablecar?.aboard) return this.cablecar.place;
     if (this.tunnelWalk?.place) return this.tunnelWalk.place;
@@ -107,6 +109,7 @@ export class Below {
     if (this.pharmacies?.on) return this.pharmacies.render(finish, camera, dt);
     if (this.nightclub?.on) return this.nightclub.render(finish, camera, dt);
     if (this.shops?.on) return this.shops.render(finish, camera, dt);
+    if (this.bank?.on) return this.bank.render(finish, camera, dt);
     const F = this.foot, eye = camera.position.y + (F.deep ? F.lift : H(camera.position.x, camera.position.z)), near = this.near = this.mouth(camera), deep = F.deep, on = deep && near && F.floor === near.S.floors && near.S.floors.now === near.zone; let mode = 'street';
     if (deep) mode = on ? eye > near.top + .16 ? 'street' : seen(near, camera, eye) ? 'mouth' : 'below' : F.car?.outside || F.floor?.outside ? 'street' : 'below';
     if (mode !== 'mouth') this.third = 0; this.mode = mode; const top = near ? near.top : H(camera.position.x, camera.position.z); this.depth = mode === 'street' ? 0 : on ? soft(top - eye, 0, 3.2) : 1; this.rooms(mode); const home = mode === 'street' ? this.street : this.scene; if (this.hero.parent !== home) home.add(this.hero); if (camera.parent && camera.parent !== home) home.add(camera);
