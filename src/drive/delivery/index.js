@@ -47,6 +47,7 @@ export class Delivery extends Job {
 
   accept(round) {
     this.round = round;
+    this.open = [round.pickup];
     this.bike = this.drive.car;
     this.fetched = false;
     this.load = 1;
@@ -64,11 +65,6 @@ export class Delivery extends Job {
     this.stop = stop;
     this.aim(stop);
     this.panel.head();
-  }
-
-  /** The addresses still to do, or the kitchen. */
-  get open() {
-    return this.fetched ? this.round.drops.filter(p => !p.done) : [this.round.pickup];
   }
 
   /** Seconds left for the stop she heads for. Changing her mind does not give any back. */
@@ -103,7 +99,7 @@ export class Delivery extends Job {
     this.box.step(dt);
     if (d.on && d.car !== this.bike) return this.close('Wrong vehicle', 'The box is on the other one.');
     const at = d.on ? d.body : d.bike.pos, { stop } = this, distance = Math.hypot(at.x - stop.x, at.z - stop.z);
-    this.ring(dt, this.open);
+    this.ring(dt, this.open, at);
     if (this.hand) {
       if (d.on && d.body.speed < 1.5) return this.hand.step(dt);
       this.hand.stop();
@@ -134,6 +130,7 @@ export class Delivery extends Job {
       stop.paid = Math.round(stop.fee * this.load * (late ? .5 : 1)) + tip;
       stop.said = this.load < .75 ? stop.client.spoilt : late ? stop.client.late : stop.client.thanks;
       stop.done = true;
+      this.open = this.open.filter(p => p !== stop);
       this.paid += stop.paid;
       const S = this.stats;
       S.drops++;
@@ -147,6 +144,7 @@ export class Delivery extends Job {
       // what has stood on the counter for a while goes cold sooner
       this.time = Math.min(COUNTER, Math.max(0, -this.left));
       this.fetched = true;
+      this.open = round.drops.slice();
     }
     // the nearest one first, until she says otherwise
     const from = this.from ? round.drops.indexOf(this.from) : 3;

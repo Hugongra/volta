@@ -48,8 +48,9 @@ export class Box {
   }
   /** open: 0 or 1, the lid. It leans against her back, no further. */
   step(dt) {
-    if (!this.root) return;
-    this.angle = damp(this.angle, this.open * 1.2, 7, dt);
+    const target = this.open * 1.2;
+    if (!this.root || this.angle === target) return;
+    this.angle = Math.abs(this.angle - target) < .001 ? target : damp(this.angle, target, 7, dt);
     this.root.J.lid.rotation.x = -this.angle;
   }
   dispose() {

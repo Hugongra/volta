@@ -54,9 +54,9 @@ export class Job {
     return !!this.goal && this.drive.gps().goal !== this.goal;
   }
 
-  ring(dt, places) {
+  ring(dt, places, eye = this.drive.body) {
     this.marks ??= new Marks(this.drive.scene, this.drive.streets, 0x2996ff);
-    this.marks.update(dt, this.drive.body, places);
+    this.marks.update(dt, eye, places);
   }
 
   /** Has the driver stood in the ring for a moment? */
