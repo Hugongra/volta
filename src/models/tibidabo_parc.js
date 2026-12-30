@@ -146,7 +146,12 @@ export function build(k, detail) {
   if (!far) { extra.push(names()); for (const [o, [x, y, z], w] of [[WHEEL, [-2.3, 2.35, 4.11], 3.2], [PLANE, [-8.03, 2.75, 6.38], 1.9], [TALAIA, [7.85, 2.75, 1.74], 2.6]]) on(...o.at, o.a, () => bx('paint', w + .1, w / 4 + .1, .05, WHITE, x, y - w / 8 - .05, z, '')); }
 
   /** o: where the rides are, as idle() gives it; whoever carries a player hands over his own. */
-  const animate = (J, t, o) => { const q = o?.wheel === undefined ? idle(t) : o; J.carousel.rotation.y = t * .5; J.wheel.rotation.z = q.wheel; J.plane.rotation.y = PLANE.a + q.plane;
+  const animate = (J, t, o) => {
+    if (!far && o?.wheel !== undefined) {
+      if (J.root.userData.rideTime === t) return;
+      J.root.userData.rideTime = t;
+    }
+    const q = o?.wheel === undefined ? idle(t) : o; J.carousel.rotation.y = t * .5; J.wheel.rotation.z = q.wheel; J.plane.rotation.y = PLANE.a + q.plane;
     const th = TALAIA.low * (2 * q.talaia - 1), x = Math.cos(th) * TALAIA.L, y = Math.sin(th) * TALAIA.L; J.talaia.rotation.z = th; J.basket.position.set(...spot(TALAIA, [x + TALAIA.out, TALAIA.Y + y - TALAIA.drop, 0])); J.basket2.position.set(...spot(TALAIA, [-x - TALAIA.out, TALAIA.Y - y - TALAIA.drop, 0]));
     for (let i = 0; J['pod' + i]; i++) { const a = (i + .5) / WHEEL.n * TAU - q.wheel; J['pod' + i].position.set(...spot(WHEEL, [Math.sin(a) * WHEEL.R, WHEEL.Y + Math.cos(a) * WHEEL.R, 0])); } for (let i = 0; J['prop' + i]; i++) J['prop' + i].rotation.x = q.prop + i * 1.3; };
   return { parts: parts(), extra, joints, animate };
